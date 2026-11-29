@@ -29,7 +29,7 @@ if (!function_exists('i4ware_get_paypal_translations')) {
         $translations = [
             'fi' => [
                 'modal_badge' => 'Suojattu 256-bit SSL -yhteys',
-                'modal_title' => 'Mainospaikan tilaus & turvallinen PayPal-maksu',
+                'modal_title' => 'Mainospaikan tilaus & turvallinen maksu',
                 'modal_subtitle' => 'Tarkista mainospaketti, valinnat, asiakastiedot ja verolaskelma ennen maksamista.',
                 'lead_text' => 'Tilaa mainospaikka i4waren verkkosivustolta kertamaksulla tai kuukausitilauksella. Mainos julkaistaan sovitussa muodossa. Mainoksen sisältö, sijoittelu ja näkyvyyden kesto sovitaan tilauksen yhteydessä.',
 
@@ -37,7 +37,7 @@ if (!function_exists('i4ware_get_paypal_translations')) {
                 'step_1' => '1. Mainospaketti',
                 'step_2' => '2. Asiakas- & aineistotiedot',
                 'step_3' => '3. Tarkistus & Ehdot',
-                'step_4' => '4. PayPal-maksu',
+                'step_4' => '4. Maksutapa & maksu',
 
                 // Ad specifications
                 'billing_mode_label' => 'Maksutapa & näkyvyyden kesto *',
@@ -85,9 +85,20 @@ if (!function_exists('i4ware_get_paypal_translations')) {
                 'btn_continue_to_details' => 'Jatka asiakastietoihin →',
                 'btn_verify_and_continue' => 'Tarkista tiedot ja laske verot →',
                 'btn_back' => '← Takaisin',
-                'btn_proceed_to_paypal' => 'Hyväksy ja siirry PayPaliin →',
+                'btn_proceed_to_paypal' => 'Hyväksy ja valitse maksutapa →',
                 'btn_cancel' => 'Peruuta',
                 'btn_close' => 'Sulje',
+
+                // Payment methods
+                'choose_payment_method' => 'Valitse maksutapa:',
+                'pay_with_card' => 'Pankki- tai luottokortti (Stripe)',
+                'pay_with_googlepay' => 'Google Pay',
+                'pay_with_paypal' => 'PayPal',
+                'btn_pay_card_stripe' => 'Siirry turvalliseen korttimaksuun (Stripe) →',
+                'btn_pay_googlepay' => 'Maksa Google Paylla (Stripe) →',
+                'redirecting_stripe' => 'Siirrytään turvalliseen Stripe-maksuun...',
+                'gpay_description' => 'Google Pay mahdollistaa nopean maksun yhdellä klikkauksella laitteesi Google Walletilla.',
+                'supported_cards' => 'Tuetut kortit: Visa, Mastercard, American Express (256-bit SSL, 3D Secure)',
 
                 // Verification statuses
                 'verifying_vies' => 'Tarkistetaan yritystietoja ja lasketaan veroja...',
@@ -149,7 +160,7 @@ if (!function_exists('i4ware_get_paypal_translations')) {
             ],
             'en' => [
                 'modal_badge' => 'Secure 256-bit SSL Connection',
-                'modal_title' => 'Order Advertising Space & Secure PayPal Checkout',
+                'modal_title' => 'Order Advertising Space & Secure Checkout',
                 'modal_subtitle' => 'Review advertising package, selections, customer details, and tax calculation before payment.',
                 'lead_text' => 'Order an advertising space on i4ware\'s website with a one-time payment or monthly subscription. The advertisement is published in the agreed format. Ad content, placement, and visibility duration are agreed upon order.',
 
@@ -157,7 +168,7 @@ if (!function_exists('i4ware_get_paypal_translations')) {
                 'step_1' => '1. Ad Package',
                 'step_2' => '2. Customer & Ad Details',
                 'step_3' => '3. Review & Terms',
-                'step_4' => '4. PayPal Payment',
+                'step_4' => '4. Payment Method & Pay',
 
                 // Ad specifications
                 'billing_mode_label' => 'Payment method & duration *',
@@ -205,9 +216,20 @@ if (!function_exists('i4ware_get_paypal_translations')) {
                 'btn_continue_to_details' => 'Continue to customer details →',
                 'btn_verify_and_continue' => 'Verify details & calculate tax →',
                 'btn_back' => '← Back',
-                'btn_proceed_to_paypal' => 'Confirm and Proceed to PayPal →',
+                'btn_proceed_to_paypal' => 'Confirm & Choose Payment Method →',
                 'btn_cancel' => 'Cancel',
                 'btn_close' => 'Close',
+
+                // Payment methods
+                'choose_payment_method' => 'Choose payment method:',
+                'pay_with_card' => 'Credit / Debit Card (Stripe)',
+                'pay_with_googlepay' => 'Google Pay',
+                'pay_with_paypal' => 'PayPal',
+                'btn_pay_card_stripe' => 'Proceed to Secure Card Payment (Stripe) →',
+                'btn_pay_googlepay' => 'Pay with Google Pay (Stripe) →',
+                'redirecting_stripe' => 'Redirecting to secure Stripe checkout...',
+                'gpay_description' => 'Google Pay allows fast 1-click checkout with Google Wallet.',
+                'supported_cards' => 'Supported cards: Visa, Mastercard, American Express (256-bit SSL, 3D Secure)',
 
                 // Verification statuses
                 'verifying_vies' => 'Verifying company details and calculating taxes...',
@@ -269,7 +291,7 @@ if (!function_exists('i4ware_get_paypal_translations')) {
             ],
             'ar' => [
                 'modal_badge' => 'اتصال آمن مشفر 256-bit SSL',
-                'modal_title' => 'طلب مساحة إعلانية والدفع الآمن عبر باي بال',
+                'modal_title' => 'طلب مساحة إعلانية والدفع الآمن',
                 'modal_subtitle' => 'يرجى مراجعة باقة الإعلان، والخيارات، وبيانات العميل، وحساب الضرائب قبل الدفع.',
                 'lead_text' => 'اطلب مساحة إعلانية على موقع i4ware بدفعة لمرة واحدة أو باشتراك شهري. يُنشر الإعلان بالشكل المتفق عليه. يتم الاتفاق على محتوى الإعلان، وموضعه، ومدة ظهوره عند الطلب.',
 
@@ -277,7 +299,7 @@ if (!function_exists('i4ware_get_paypal_translations')) {
                 'step_1' => '1. باقة الإعلان',
                 'step_2' => '2. بيانات العميل والمواد الإعلانية',
                 'step_3' => '3. المراجعة والشروط',
-                'step_4' => '4. الدفع عبر باي بال',
+                'step_4' => '4. وسيلة الدفع والسداد',
 
                 // Ad specifications
                 'billing_mode_label' => 'طريقة الدفع والمدة *',
@@ -325,9 +347,20 @@ if (!function_exists('i4ware_get_paypal_translations')) {
                 'btn_continue_to_details' => 'المتابعة إلى بيانات العميل →',
                 'btn_verify_and_continue' => 'التحقق وحساب الضرائب →',
                 'btn_back' => '← رجوع',
-                'btn_proceed_to_paypal' => 'تأكيد والمتابعة إلى باي بال →',
+                'btn_proceed_to_paypal' => 'الموافقة واختيار وسيلة الدفع →',
                 'btn_cancel' => 'إلغاء',
                 'btn_close' => 'إغلاق',
+
+                // Payment methods
+                'choose_payment_method' => 'اختر طريقة الدفع:',
+                'pay_with_card' => 'بطاقة بنكية / ائتمانية (Stripe)',
+                'pay_with_googlepay' => 'Google Pay',
+                'pay_with_paypal' => 'PayPal',
+                'btn_pay_card_stripe' => 'المتابعة للدفع الآمن بالبطاقة (Stripe) →',
+                'btn_pay_googlepay' => 'الدفع عبر Google Pay (Stripe) →',
+                'redirecting_stripe' => 'جاري الانتقال للدفع الآمن عبر Stripe...',
+                'gpay_description' => 'يتيح Google Pay الدفع السريع بنقرة واحدة عبر Google Wallet على جهازك.',
+                'supported_cards' => 'البطاقات المدعومة: Visa وMastercard وAmerican Express (تشفير 256-bit SSL و3D Secure)',
 
                 // Verification statuses
                 'verifying_vies' => 'جاري التحقق من بيانات الشركة وحساب الضرائب...',
@@ -431,8 +464,13 @@ if (!function_exists('i4ware_render_paypal_modal_system')) {
         $eu_countries = i4ware_get_eu_vat_countries();
         $api_endpoint = esc_url(rest_url('i4ware-paypal/v1/validate-checkout'));
         $confirm_endpoint = esc_url(rest_url('i4ware-paypal/v1/confirm-subscription'));
+        $stripe_checkout_endpoint = esc_url(rest_url('i4ware-paypal/v1/create-stripe-checkout'));
+        $stripe_confirm_endpoint = esc_url(rest_url('i4ware-paypal/v1/confirm-stripe-payment'));
+        $stripe_publishable_key = getenv('STRIPE_PUBLISHABLE_KEY') ?: (defined('STRIPE_PUBLISHABLE_KEY') ? STRIPE_PUBLISHABLE_KEY : get_option('i4ware_stripe_publishable_key', ''));
         $rest_nonce = wp_create_nonce('wp_rest');
         ?>
+        <!-- Stripe.js v3 for Stripe Cards and Google Pay -->
+        <script src="https://js.stripe.com/v3/"></script>
         <!-- i4ware PayPal Multi-Step Checkout & Tax Modal System -->
         <div id="i4ware-paypal-modal" class="i4ware-paypal-modal-overlay" aria-hidden="true" role="dialog" aria-modal="true"
             aria-labelledby="i4ware-modal-title" <?php echo $is_rtl ? 'dir="rtl"' : 'dir="ltr"'; ?>>
@@ -780,7 +818,7 @@ if (!function_exists('i4ware_render_paypal_modal_system')) {
                         </div>
                     </div>
 
-                    <!-- STEP 4: PAYPAL PAYMENT EXECUTION -->
+                    <!-- STEP 4: PAYMENT EXECUTION (STRIPE, GOOGLE PAY, PAYPAL) -->
                     <div id="i4ware-step-4" class="i4ware-checkout-step">
                         <div class="i4ware-paypal-payment-wrap">
                             <div class="i4ware-payment-head">
@@ -788,8 +826,59 @@ if (!function_exists('i4ware_render_paypal_modal_system')) {
                                 <h3 id="i4ware-step-4-amount-summary" style="margin: 4px 0 16px; color: #38bdf8;"></h3>
                             </div>
 
-                            <!-- PayPal Smart Buttons Container -->
-                            <div id="i4ware-modal-smart-btn-container" style="min-height: 50px;"></div>
+                            <!-- Payment Method Selector Tabs -->
+                            <div class="i4ware-payment-method-selector" style="margin-bottom: 20px;">
+                                <label class="i4ware-form-label" style="margin-bottom: 10px; display: block; font-weight: 700; color: #cbd5e1;">
+                                    <?php echo esc_html($t['choose_payment_method']); ?>
+                                </label>
+                                <div class="i4ware-payment-tabs">
+                                    <button type="button" class="i4ware-payment-tab-btn is-active" id="i4ware-tab-card" onclick="i4warePayPalModal.selectPaymentTab('card')">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                                        <span><?php echo esc_html($t['pay_with_card']); ?></span>
+                                    </button>
+                                    <button type="button" class="i4ware-payment-tab-btn" id="i4ware-tab-googlepay" onclick="i4warePayPalModal.selectPaymentTab('googlepay')">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.053 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg>
+                                        <span><?php echo esc_html($t['pay_with_googlepay']); ?></span>
+                                    </button>
+                                    <button type="button" class="i4ware-payment-tab-btn" id="i4ware-tab-paypal" onclick="i4warePayPalModal.selectPaymentTab('paypal')">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20.007 6.467a3.003 3.003 0 0 0-3.003-2.92h-6.223L8.03 16.784a.5.5 0 0 0 .49.584h2.528l1.458-9.055a.5.5 0 0 1 .494-.42h4.524a1.002 1.002 0 0 1 .983 1.201l-1.458 9.055a.5.5 0 0 1-.494.42H11.53l.42 2.61a.5.5 0 0 0 .493.42H16.03a3.003 3.003 0 0 0 2.977-2.58l1.458-9.056a3.003 3.003 0 0 0-.458-2.072zM6.973 17.368H3.97a.5.5 0 0 1-.49-.584l2.75-17.072A1.5 1.5 0 0 1 7.712-.584h6.223a4.004 4.004 0 0 1 3.97 3.513l.458 2.842a1 1 0 0 1-.983 1.158H12.86a2 2 0 0 0-1.977 1.68l-1.458 9.056a2.002 2.002 0 0 0 .494 1.705l-2.946-.042z"/></svg>
+                                        <span><?php echo esc_html($t['pay_with_paypal']); ?></span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Panel 1: Stripe Card Payment -->
+                            <div id="i4ware-panel-card" class="i4ware-payment-panel is-active">
+                                <button type="button" id="i4ware-btn-stripe-card" class="i4ware-stripe-btn" onclick="i4warePayPalModal.payWithStripe('card')">
+                                    <span style="font-size: 18px;">💳</span>
+                                    <span class="stripe-btn-text"><?php echo esc_html($t['btn_pay_card_stripe']); ?></span>
+                                </button>
+                                <div style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 12px; font-size: 12px; color: #94a3b8;">
+                                    <span>🔒 <?php echo esc_html($t['supported_cards']); ?></span>
+                                </div>
+                            </div>
+
+                            <!-- Panel 2: Google Pay -->
+                            <div id="i4ware-panel-googlepay" class="i4ware-payment-panel" style="display: none;">
+                                <button type="button" id="i4ware-btn-stripe-gpay" class="i4ware-gpay-btn" onclick="i4warePayPalModal.payWithStripe('googlepay')">
+                                    <svg width="45" height="18" viewBox="0 0 45 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M7.4 8.7V14.5H5.4V0.5H10.6C11.9 0.5 13 1 13.9 1.9C14.8 2.8 15.3 3.9 15.3 5.2C15.3 6.5 14.8 7.6 13.9 8.5C13 9.4 11.9 9.9 10.6 9.9H7.4V8.7ZM7.4 2.4V7.5H10.7C11.4 7.5 12 7.2 12.5 6.7C13 6.2 13.3 5.6 13.3 4.9C13.3 4.2 13 3.6 12.5 3.1C12 2.6 11.4 2.4 10.7 2.4H7.4ZM20.8 4.2C22.2 4.2 23.3 4.6 24.1 5.3C24.9 6.1 25.3 7.1 25.3 8.4V14.5H23.4V13H23.3C22.5 14.2 21.4 14.8 20 14.8C18.8 14.8 17.8 14.4 17 13.7C16.2 13 15.8 12.1 15.8 11C15.8 9.9 16.2 9 17.1 8.3C18 7.6 19.1 7.2 20.6 7.2C21.8 7.2 22.8 7.4 23.5 7.8V7.3C23.5 6.6 23.2 6.1 22.7 5.7C22.2 5.3 21.6 5.1 20.9 5.1C19.9 5.1 19 5.5 18.4 6.3L16.6 5.2C17.6 3.8 19 4.2 20.8 4.2ZM17.8 11.1C17.8 11.6 18 12.1 18.5 12.4C19 12.7 19.5 12.9 20.1 12.9C21 12.9 21.7 12.6 22.3 12C23 11.4 23.4 10.7 23.4 9.9C22.8 9.4 21.9 9.1 20.9 9.1C20.1 9.1 19.4 9.3 18.8 9.7C18.2 10.1 17.8 10.5 17.8 11.1ZM36.1 4.5L29.7 18.9H27.6L30 13.7L25.8 4.5H28L31 11.4H31.1L34 4.5H36.1Z" fill="white"/>
+                                        <path d="M43.7 7.5C43.7 7 43.6 6.5 43.5 6H35V9.1H39.9C39.7 10.1 39.1 11 38.2 11.6V13.6H41.2C43 11.9 44 9.4 44 7.5H43.7Z" fill="#4285F4"/>
+                                        <path d="M35 15.3C37.4 15.3 39.5 14.5 41.2 13.6L38.2 11.6C37.4 12.1 36.3 12.4 35 12.4C32.7 12.4 30.7 10.9 30 8.8H26.9V10.9C28.5 14.1 31.8 15.3 35 15.3Z" fill="#34A853"/>
+                                        <path d="M30 8.8C29.6 7.6 29.6 6.3 30 5.1V3H26.9C25.5 5.8 25.5 9.1 26.9 11.9L30 8.8Z" fill="#FBBC04"/>
+                                        <path d="M35 1.6C36.3 1.6 37.5 2.1 38.4 3L41.3 0.1C39.5 -1.6 37.3 -0.5 35 -0.5C31.8 -0.5 28.5 0.7 26.9 3.9L30 6C30.7 3.9 32.7 1.6 35 1.6Z" fill="#EA4335"/>
+                                    </svg>
+                                    <span style="font-weight: 700; margin-left: 6px;"><?php echo esc_html($t['btn_pay_googlepay']); ?></span>
+                                </button>
+                                <p style="text-align: center; margin-top: 10px; font-size: 12px; color: #94a3b8; line-height: 1.4;">
+                                    <?php echo esc_html($t['gpay_description']); ?>
+                                </p>
+                            </div>
+
+                            <!-- Panel 3: PayPal Smart Buttons Container -->
+                            <div id="i4ware-panel-paypal" class="i4ware-payment-panel" style="display: none;">
+                                <div id="i4ware-modal-smart-btn-container" style="min-height: 50px;"></div>
+                            </div>
 
                             <div id="i4ware-payment-status" class="i4ware-alert-box" style="display: none; margin-top: 15px;"></div>
                         </div>
@@ -1284,6 +1373,86 @@ if (!function_exists('i4ware_render_paypal_modal_system')) {
                 color: #64748b;
                 margin-top: 10px;
             }
+
+            /* Payment Method Tabs & Buttons (Stripe, Google Pay, PayPal) */
+            .i4ware-payment-tabs {
+                display: flex;
+                gap: 8px;
+                margin-bottom: 16px;
+            }
+            .i4ware-payment-tab-btn {
+                flex: 1;
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                border-radius: 12px;
+                padding: 10px 8px;
+                color: #94a3b8;
+                cursor: pointer;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                font-size: 11.5px;
+                font-weight: 600;
+                transition: all 0.2s ease;
+            }
+            .i4ware-payment-tab-btn:hover {
+                background: rgba(56, 189, 248, 0.1);
+                border-color: rgba(56, 189, 248, 0.3);
+                color: #e2e8f0;
+            }
+            .i4ware-payment-tab-btn.is-active {
+                background: rgba(14, 165, 233, 0.18);
+                border-color: #38bdf8;
+                color: #ffffff;
+                box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
+            }
+            .i4ware-stripe-btn {
+                width: 100%;
+                background: linear-gradient(135deg, #635bff 0%, #4f46e5 100%);
+                color: #ffffff;
+                border: none;
+                border-radius: 12px;
+                padding: 14px 18px;
+                font-size: 14px;
+                font-weight: 700;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                box-shadow: 0 4px 15px rgba(99, 91, 255, 0.35);
+                transition: all 0.25s ease;
+            }
+            .i4ware-stripe-btn:hover {
+                background: linear-gradient(135deg, #746dff 0%, #4338ca 100%);
+                box-shadow: 0 6px 20px rgba(99, 91, 255, 0.5);
+                transform: translateY(-1px);
+            }
+            .i4ware-gpay-btn {
+                width: 100%;
+                background: #000000;
+                border: 1px solid rgba(255, 255, 255, 0.25);
+                border-radius: 12px;
+                padding: 13px 18px;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                color: #ffffff;
+                font-size: 14px;
+                font-weight: 700;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+                transition: all 0.25s ease;
+            }
+            .i4ware-gpay-btn:hover {
+                background: #111111;
+                border-color: rgba(255, 255, 255, 0.45);
+                box-shadow: 0 6px 20px rgba(66, 133, 244, 0.3);
+                transform: translateY(-1px);
+            }
         </style>
 
         <!-- JavaScript for Multi-Step Checkout Modal -->
@@ -1293,8 +1462,13 @@ if (!function_exists('i4ware_render_paypal_modal_system')) {
                 activeConfig: null,
                 sessionToken: null,
                 validatedOrder: null,
+                selectedPaymentMethod: 'card',
                 apiValidateUrl: '<?php echo esc_js($api_endpoint); ?>',
                 apiConfirmUrl: '<?php echo esc_js($confirm_endpoint); ?>',
+                apiStripeCheckoutUrl: '<?php echo esc_js($stripe_checkout_endpoint); ?>',
+                apiStripeConfirmUrl: '<?php echo esc_js($stripe_confirm_endpoint); ?>',
+                stripePublishableKey: '<?php echo esc_js($stripe_publishable_key); ?>',
+                paypalRendered: false,
                 restNonce: '<?php echo esc_js($rest_nonce); ?>',
                 lang: '<?php echo esc_js($lang); ?>',
                 translations: <?php echo wp_json_encode($t); ?>,
@@ -1622,6 +1796,76 @@ if (!function_exists('i4ware_render_paypal_modal_system')) {
                     });
                 },
 
+                selectPaymentTab: function (method) {
+                    this.selectedPaymentMethod = method;
+                    var tabs = ['card', 'googlepay', 'paypal'];
+                    for (var i = 0; i < tabs.length; i++) {
+                        var tabBtn = document.getElementById('i4ware-tab-' + tabs[i]);
+                        var panel = document.getElementById('i4ware-panel-' + tabs[i]);
+                        if (tabBtn) {
+                            if (tabs[i] === method) {
+                                tabBtn.classList.add('is-active');
+                            } else {
+                                tabBtn.classList.remove('is-active');
+                            }
+                        }
+                        if (panel) {
+                            panel.style.display = (tabs[i] === method) ? 'block' : 'none';
+                        }
+                    }
+
+                    if (method === 'paypal' && !this.paypalRendered) {
+                        this.renderPayPalButtons();
+                    }
+                },
+
+                payWithStripe: function (method) {
+                    var self = this;
+                    if (!this.sessionToken) {
+                        alert('Tilaustietoja ei ole vielä vahvistettu.');
+                        this.goToStep(2);
+                        return;
+                    }
+
+                    var statusBox = document.getElementById('i4ware-payment-status');
+                    statusBox.className = 'i4ware-alert-box info';
+                    statusBox.innerText = self.translations.redirecting_stripe || 'Siirrytään turvalliseen Stripe-maksuun...';
+                    statusBox.style.display = 'block';
+
+                    var headers = {
+                        'Content-Type': 'application/json'
+                    };
+                    var nonce = self.restNonce || ((typeof wpApiSettings !== 'undefined' && wpApiSettings.nonce) ? wpApiSettings.nonce : '');
+                    if (nonce) {
+                        headers['X-WP-Nonce'] = nonce;
+                    }
+
+                    var currentUrl = window.location.href.split('#')[0];
+
+                    fetch(self.apiStripeCheckoutUrl, {
+                        method: 'POST',
+                        headers: headers,
+                        body: JSON.stringify({
+                            token: self.sessionToken,
+                            method: method || 'card',
+                            return_url: currentUrl
+                        })
+                    })
+                    .then(function(res) { return res.json(); })
+                    .then(function(data) {
+                        if (data.success && data.url) {
+                            window.location.href = data.url;
+                        } else {
+                            statusBox.className = 'i4ware-alert-box error';
+                            statusBox.innerText = data.message || 'Stripe-maksuistunnon aloitus epäonnistui.';
+                        }
+                    })
+                    .catch(function(err) {
+                        statusBox.className = 'i4ware-alert-box error';
+                        statusBox.innerText = 'Verkkovirhe: ' + err.message;
+                    });
+                },
+
                 proceedToPayPalStep: function () {
                     var consentCheck = document.getElementById('i4ware-modal-consent-checkbox');
                     var errorEl = document.getElementById('i4ware-modal-consent-error');
@@ -1642,17 +1886,23 @@ if (!function_exists('i4ware_render_paypal_modal_system')) {
                         return;
                     }
 
-                    // Render PayPal Smart Buttons in Step 4
-                    var container = document.getElementById('i4ware-modal-smart-btn-container');
-                    container.innerHTML = '';
-                    
                     var billingMode = this.validatedOrder.billing_mode || 'subscription';
                     var freqSuffix = (billingMode === 'subscription') ? (' / ' + this.translations.month) : (' (' + this.translations.one_time + ')');
                     document.getElementById('i4ware-step-4-item-summary').innerText = this.activeConfig.itemName + (billingMode === 'onetime' ? ' (30 pv)' : '');
                     document.getElementById('i4ware-step-4-amount-summary').innerText = this.validatedOrder.calculation.gross_amount.toFixed(2) + ' ' + this.validatedOrder.calculation.currency + freqSuffix;
 
-                    var self = this;
+                    this.paypalRendered = false;
                     this.goToStep(4);
+                    this.selectPaymentTab(this.selectedPaymentMethod || 'card');
+                },
+
+                renderPayPalButtons: function () {
+                    var container = document.getElementById('i4ware-modal-smart-btn-container');
+                    if (!container) return;
+                    container.innerHTML = '';
+                    
+                    var billingMode = this.validatedOrder.billing_mode || 'subscription';
+                    var self = this;
 
                     if (typeof paypal !== 'undefined') {
                         var btnConfig = {
@@ -1703,6 +1953,7 @@ if (!function_exists('i4ware_render_paypal_modal_system')) {
                         };
 
                         paypal.Buttons(btnConfig).render(container);
+                        this.paypalRendered = true;
                     }
                 },
 
@@ -1753,6 +2004,32 @@ if (!function_exists('i4ware_render_paypal_modal_system')) {
                 if (e.key === 'Escape' || e.key === 'Esc') {
                     if (window.i4warePayPalModal) {
                         window.i4warePayPalModal.close();
+                    }
+                }
+            });
+
+            // Auto-check for Stripe payment redirect return
+            document.addEventListener('DOMContentLoaded', function () {
+                var urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.get('i4ware_payment') === 'stripe_success') {
+                    var stripeSessionId = urlParams.get('stripe_session_id');
+                    var orderToken = urlParams.get('order_token');
+                    if (stripeSessionId && orderToken) {
+                        fetch('<?php echo esc_js($stripe_confirm_endpoint); ?>', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                stripe_session_id: stripeSessionId,
+                                token: orderToken
+                            })
+                        })
+                        .then(function(res) { return res.json(); })
+                        .then(function(resData) {
+                            if (resData.success) {
+                                alert('Kiitos tilauksestasi! Stripe-maksu on vahvistettu onnistuneesti (Tunnus: ' + (resData.transaction_id || stripeSessionId) + ').');
+                            }
+                        })
+                        .catch(function(e) { console.error('Stripe confirm error:', e); });
                     }
                 }
             });

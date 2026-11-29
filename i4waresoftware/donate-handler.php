@@ -11,8 +11,8 @@ $method = $_GET['method'] ?? '';
 
 switch ($method) {
     case 'paypal':
-        // PayPal hosted button ID should be stored as an environment variable
-        $paypalId = getenv('PAYPAL_DONATE_BUTTON_ID') ?: '';
+        // PayPal hosted button ID from environment variable or wp-config.php define
+        $paypalId = getenv('PAYPAL_DONATE_BUTTON_ID') ?: (defined('PAYPAL_DONATE_BUTTON_ID') ? PAYPAL_DONATE_BUTTON_ID : '');
         if (!$paypalId) {
             http_response_code(500);
             echo json_encode(['error' => 'PayPal button ID not configured']);

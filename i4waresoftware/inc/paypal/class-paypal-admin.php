@@ -57,6 +57,10 @@ class I4ware_PayPal_Admin
         register_setting('i4ware_paypal_settings_group', 'i4ware_smtp_user');
         register_setting('i4ware_paypal_settings_group', 'i4ware_smtp_pass');
         register_setting('i4ware_paypal_settings_group', 'i4ware_smtp_secure');
+
+        // Stripe & Google Pay settings
+        register_setting('i4ware_paypal_settings_group', 'i4ware_stripe_publishable_key');
+        register_setting('i4ware_paypal_settings_group', 'i4ware_stripe_secret_key');
     }
 
     public static function render_admin_page()
@@ -322,6 +326,42 @@ class I4ware_PayPal_Admin
                             <?php $is_const_pass = defined('I4WARE_SMTP_PASS'); ?>
                             <input type="password" name="i4ware_smtp_pass" value="<?php echo esc_attr(get_option('i4ware_smtp_pass', '')); ?>" style="width: 300px;" autocomplete="new-password" <?php disabled($is_const_pass); ?> />
                             <?php if ($is_const_pass) : ?><span style="color: #059669; font-weight: bold;">(Suojattu wp-config.php)</span><?php endif; ?>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card" style="max-width: 900px; padding: 20px; margin-bottom: 25px; border-left: 4px solid #6366f1;">
+                <h2 style="margin-top: 0;">5. Stripe & Google Pay -maksutavat</h2>
+                <p class="description" style="margin-bottom: 15px;">
+                    Määritä Stripe API -avaimet mahdollistaaksesi korttimaksut (Visa, Mastercard, Amex) sekä Google Pay -maksut tilausikkunassa.
+                    Voit määritellä avaimet myös suoraan <code>wp-config.php</code> -tiedostossa (<code>STRIPE_PUBLISHABLE_KEY</code> ja <code>STRIPE_SECRET_KEY</code>) tai palvelimen ympäristömuuttujina.
+                </p>
+                <table class="form-table">
+                    <tr>
+                        <th scope="row">Stripe Publishable Key</th>
+                        <td>
+                            <?php 
+                            $const_pub = getenv('STRIPE_PUBLISHABLE_KEY') ?: (defined('STRIPE_PUBLISHABLE_KEY') ? STRIPE_PUBLISHABLE_KEY : '');
+                            $is_const_pub = !empty($const_pub);
+                            $pub_val = $is_const_pub ? $const_pub : get_option('i4ware_stripe_publishable_key', '');
+                            ?>
+                            <input type="text" name="i4ware_stripe_publishable_key" value="<?php echo esc_attr($pub_val); ?>" style="width: 450px;" <?php disabled($is_const_pub); ?> placeholder="pk_live_... tai pk_test_..." />
+                            <?php if ($is_const_pub) : ?><span style="color: #059669; font-weight: bold;">(Määritelty wp-config.php / env)</span><?php endif; ?>
+                            <p class="description">Julkinen avain (alkaa pk_live_ tai pk_test_). Käytetään Stripe.js- ja Google Pay -alustukseen selaimessa.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Stripe Secret Key</th>
+                        <td>
+                            <?php 
+                            $const_sec = getenv('STRIPE_SECRET_KEY') ?: (defined('STRIPE_SECRET_KEY') ? STRIPE_SECRET_KEY : '');
+                            $is_const_sec = !empty($const_sec);
+                            $sec_val = $is_const_sec ? $const_sec : get_option('i4ware_stripe_secret_key', '');
+                            ?>
+                            <input type="password" name="i4ware_stripe_secret_key" value="<?php echo esc_attr($sec_val); ?>" style="width: 450px;" autocomplete="new-password" <?php disabled($is_const_sec); ?> placeholder="sk_live_... tai sk_test_..." />
+                            <?php if ($is_const_sec) : ?><span style="color: #059669; font-weight: bold;">(Suojattu wp-config.php / env)</span><?php endif; ?>
+                            <p class="description">Salainen avain (alkaa sk_live_ tai sk_test_). Käytetään Stripe Checkout -istuntojen luomiseen ja maksujen vahvistamiseen.</p>
                         </td>
                     </tr>
                 </table>

@@ -48,6 +48,20 @@ class I4ware_PayPal_API
             'callback' => [__CLASS__, 'handle_get_orders'],
             'permission_callback' => '__return_true'
         ]);
+
+        // 5. Stripe & Google Pay Checkout Session
+        register_rest_route(self::NAMESPACE, '/create-stripe-checkout', [
+            'methods' => 'POST',
+            'callback' => [__CLASS__, 'handle_create_stripe_checkout'],
+            'permission_callback' => '__return_true'
+        ]);
+
+        // 6. Confirm Stripe Payment
+        register_rest_route(self::NAMESPACE, '/confirm-stripe-payment', [
+            'methods' => 'POST',
+            'callback' => [__CLASS__, 'handle_confirm_stripe_payment'],
+            'permission_callback' => '__return_true'
+        ]);
     }
 
     /**
@@ -67,10 +81,14 @@ class I4ware_PayPal_API
                 strpos($uri, self::NAMESPACE . '/confirm-subscription') !== false ||
                 strpos($uri, self::NAMESPACE . '/webhook') !== false ||
                 strpos($uri, self::NAMESPACE . '/orders') !== false ||
+                strpos($uri, self::NAMESPACE . '/create-stripe-checkout') !== false ||
+                strpos($uri, self::NAMESPACE . '/confirm-stripe-payment') !== false ||
                 strpos($query_route, self::NAMESPACE . '/validate-checkout') !== false ||
                 strpos($query_route, self::NAMESPACE . '/confirm-subscription') !== false ||
                 strpos($query_route, self::NAMESPACE . '/webhook') !== false ||
-                strpos($query_route, self::NAMESPACE . '/orders') !== false) {
+                strpos($query_route, self::NAMESPACE . '/orders') !== false ||
+                strpos($query_route, self::NAMESPACE . '/create-stripe-checkout') !== false ||
+                strpos($query_route, self::NAMESPACE . '/confirm-stripe-payment') !== false) {
                 return null;
             }
         }
@@ -450,5 +468,191 @@ class I4ware_PayPal_API
             'success' => $result['success'],
             'message' => $result['message']
         ], $result['code']);
+    }
+
+    /**
+     * Create Stripe Checkout Session (for Stripe Card & Google Pay)
+     */
+    public static function handle_create_stripe_checkout(WP_REST_Request $request)
+    {
+        $params = $request->get_json_params();
+        if (empty($params) || !is_array($params)) {
+            $params = $request->get_params();
+        }
+
+        $token = isset($params['token']) ? $params['token'] : '';
+        $method = isset($params['method']) ? sanitize_text_field($params['method']) : 'stripe';
+
+        if (empty($token)) {
+            return new WP_REST_Response([
+                'success' => false,
+                'message' => 'Puuttuva istuntotunniste (session token).'
+            ], 400);
+        }
+
+        $session = I4ware_Checkout_Session::verify_token($token);
+        if (!$session) {
+            return new WP_REST_Response([
+                'success' => false,
+                'message' => 'Virheellinen tai vanhentunut istuntotunniste. Ole hyvä ja aloita tilaus alusta.'
+            ], 403);
+        }
+
+        $secretKey = getenv('STRIPE_SECRET_KEY') ?: (defined('STRIPE_SECRET_KEY') ? STRIPE_SECRET_KEY : get_option('i4ware_stripe_secret_key', ''));
+        $publishableKey = getenv('STRIPE_PUBLISHABLE_KEY') ?: (defined('STRIPE_PUBLISHABLE_KEY') ? STRIPE_PUBLISHABLE_KEY : get_option('i4ware_stripe_publishable_key', ''));
+
+        if (empty($secretKey)) {
+            return new WP_REST_Response([
+                'success' => false,
+                'message' => 'Stripe Secret Key (STRIPE_SECRET_KEY) puuttuu. Määritä se wp-config.php-tiedostossa, järjestelmän ympäristömuuttujana tai hallintapaneelin asetuksissa.'
+            ], 500);
+        }
+
+        $currency = !empty($session['currency']) ? strtolower($session['currency']) : 'eur';
+        $gross_amount = isset($session['gross_amount']) ? (float)$session['gross_amount'] : 0.0;
+        $unit_amount = (int) round($gross_amount * 100);
+        $billing_mode = !empty($session['billing_mode']) ? $session['billing_mode'] : 'subscription';
+
+        $return_url = !empty($params['return_url']) ? esc_url_raw($params['return_url']) : home_url('/');
+        $sep = (strpos($return_url, '?') !== false) ? '&' : '?';
+        $success_url = $return_url . $sep . 'i4ware_payment=stripe_success&stripe_session_id={CHECKOUT_SESSION_ID}&order_token=' . urlencode($token);
+        $cancel_url = $return_url . $sep . 'i4ware_payment=stripe_cancel';
+
+        $body_params = [
+            'mode' => ($billing_mode === 'subscription') ? 'subscription' : 'payment',
+            'success_url' => $success_url,
+            'cancel_url' => $cancel_url,
+            'client_reference_id' => $session['session_id'],
+            'payment_method_types' => ['card'],
+            'metadata' => [
+                'session_id' => $session['session_id'],
+                'item_name' => substr($session['item_name'], 0, 100),
+                'method' => $method,
+            ],
+            'line_items' => [
+                [
+                    'price_data' => [
+                        'currency' => $currency,
+                        'unit_amount' => $unit_amount,
+                        'product_data' => [
+                            'name' => $session['item_name'] . ($billing_mode === 'onetime' ? ' (30 pv)' : ' (kk-tilaus)'),
+                            'description' => substr(($session['ad_format'] ?? '') . ' - ' . ($session['ad_placement'] ?? ''), 0, 200),
+                        ],
+                    ],
+                    'quantity' => 1,
+                ]
+            ]
+        ];
+
+        if (!empty($session['contact_email'])) {
+            $body_params['customer_email'] = $session['contact_email'];
+        }
+
+        if ($billing_mode === 'subscription') {
+            $body_params['line_items'][0]['price_data']['recurring'] = [
+                'interval' => 'month',
+            ];
+        }
+
+        $response = wp_remote_post('https://api.stripe.com/v1/checkout/sessions', [
+            'headers' => [
+                'Authorization' => 'Bearer ' . $secretKey,
+                'Content-Type' => 'application/x-www-form-urlencoded',
+            ],
+            'body' => http_build_query($body_params),
+            'timeout' => 45,
+        ]);
+
+        if (is_wp_error($response)) {
+            return new WP_REST_Response([
+                'success' => false,
+                'message' => 'Virhe yhdistettäessä Stripe-palveluun: ' . $response->get_error_message()
+            ], 502);
+        }
+
+        $status_code = wp_remote_retrieve_response_code($response);
+        $response_body = wp_remote_retrieve_body($response);
+        $data = json_decode($response_body, true);
+
+        if ($status_code < 200 || $status_code >= 300 || empty($data['id'])) {
+            $err_msg = isset($data['error']['message']) ? $data['error']['message'] : 'Stripe-istunnon luonti epäonnistui.';
+            return new WP_REST_Response([
+                'success' => false,
+                'message' => $err_msg
+            ], 400);
+        }
+
+        return new WP_REST_Response([
+            'success' => true,
+            'sessionId' => $data['id'],
+            'url' => $data['url'] ?? '',
+            'publishableKey' => $publishableKey,
+            'amount' => $unit_amount,
+            'currency' => $currency
+        ], 200);
+    }
+
+    /**
+     * Confirm Stripe Payment after redirect return
+     */
+    public static function handle_confirm_stripe_payment(WP_REST_Request $request)
+    {
+        $params = $request->get_json_params();
+        if (empty($params) || !is_array($params)) {
+            $params = $request->get_params();
+        }
+
+        $stripe_session_id = isset($params['stripe_session_id']) ? sanitize_text_field($params['stripe_session_id']) : '';
+        $token = isset($params['token']) ? $params['token'] : '';
+
+        if (empty($stripe_session_id) || empty($token)) {
+            return new WP_REST_Response([
+                'success' => false,
+                'message' => 'Puuttuva Stripe-tunniste tai istuntotunniste.'
+            ], 400);
+        }
+
+        $session = I4ware_Checkout_Session::verify_token($token);
+        if (!$session) {
+            return new WP_REST_Response([
+                'success' => false,
+                'message' => 'Virheellinen istuntotunniste.'
+            ], 403);
+        }
+
+        $secretKey = getenv('STRIPE_SECRET_KEY') ?: (defined('STRIPE_SECRET_KEY') ? STRIPE_SECRET_KEY : get_option('i4ware_stripe_secret_key', ''));
+        if (empty($secretKey)) {
+            return new WP_REST_Response(['success' => false, 'message' => 'Stripe Secret Key puuttuu.'], 500);
+        }
+
+        $response = wp_remote_get('https://api.stripe.com/v1/checkout/sessions/' . urlencode($stripe_session_id), [
+            'headers' => [
+                'Authorization' => 'Bearer ' . $secretKey,
+            ],
+            'timeout' => 30,
+        ]);
+
+        if (is_wp_error($response)) {
+            return new WP_REST_Response(['success' => false, 'message' => $response->get_error_message()], 502);
+        }
+
+        $data = json_decode(wp_remote_retrieve_body($response), true);
+        if (empty($data['id'])) {
+            return new WP_REST_Response(['success' => false, 'message' => 'Stripe-maksua ei löytynyt.'], 404);
+        }
+
+        $is_paid = ($data['payment_status'] === 'paid' || $data['status'] === 'complete');
+        if (!$is_paid) {
+            return new WP_REST_Response(['success' => false, 'message' => 'Maksua ei ole vielä vahvistettu Stripessa.'], 400);
+        }
+
+        $txn_id = !empty($data['subscription']) ? $data['subscription'] : (!empty($data['payment_intent']) ? $data['payment_intent'] : $data['id']);
+        I4ware_Checkout_Session::mark_subscription_activated($session['session_id'], $txn_id);
+
+        return new WP_REST_Response([
+            'success' => true,
+            'message' => 'Maksu vahvistettu onnistuneesti!',
+            'transaction_id' => $txn_id
+        ], 200);
     }
 }
