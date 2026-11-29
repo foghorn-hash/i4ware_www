@@ -291,7 +291,7 @@ header .nav-links a:focus::after {
   text-align: center;
   padding: 4rem 0 6rem;
   position: relative;
-  background-image: url(../52311-background.png);
+  background-image: url(../background.jpeg);
   background-size: cover;
   background-position: center;
 }

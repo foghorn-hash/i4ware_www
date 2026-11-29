@@ -1,0 +1,53 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: cv-openai-polylang-translator\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 12:00+0200\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: \n"
+"Language-Team: Finnish\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Antigravity\n"
+"X-Poedit-Basepath: .\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Poedit-KeywordsList: __;_e;esc_html__;esc_html_e;esc_attr__;esc_attr_e;\n"
+"X-Poedit-SearchPath-0: ..\..\..\i4ware_www\cv-openai-polylang-translator\includes\\n"
+
+#: includes/class-cv-oai-pll-plugin.php:45
+msgid "CV OpenAI Polylang Translator"
+msgstr "CV OpenAI Polylang Kääntäjä"
+
+#: includes/class-cv-oai-pll-plugin.php:46
+msgid "Manually translate Finnish pages/posts into English and B2B Arabic drafts using OpenAI and Polylang."
+msgstr "Käännä manuaalisesti suomalaiset sivut/julkaisut englanniksi ja B2B arabian luonnoksiksi OpenAI:n ja Polylangin avulla."
+
+#: includes/class-cv-oai-pll-plugin.php:78
+msgid "OpenAI API Key"
+msgstr "OpenAI API-avain"
+
+#: includes/class-cv-oai-pll-plugin.php:85
+msgid "Save Settings"
+msgstr "Tallenna asetukset"
+
+#: includes/class-cv-oai-pll-plugin.php:112
+msgid "Translate to English"
+msgstr "Käännä englanniksi"
+
+#: includes/class-cv-oai-pll-plugin.php:113
+msgid "Translate to Arabic (B2B)"
+msgstr "Käännä arabialle (B2B)"
+
+#: includes/class-cv-oai-pll-plugin.php:119
+msgid "Generate Translation"
+msgstr "Luo käännös"
+
+#: includes/class-cv-oai-pll-plugin.php:124
+msgid "Translation completed"
+msgstr "Käännös valmis"
+
+#: includes/class-cv-oai-pll-plugin.php:127
+msgid "Error generating translation"
+msgstr "Virhe käännöksen luomisessa"

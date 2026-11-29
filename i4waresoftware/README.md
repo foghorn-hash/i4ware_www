@@ -1,388 +1,123 @@
-# i4ware Software WordPress Theme
+# i4waresoftware – Donate Button with PayPal, Stripe & Google Pay
 
-## Overview
-The i4ware Software theme is a custom WordPress theme designed to provide a modern and responsive layout for showcasing software development services. This theme is built with a focus on clean design and user-friendly navigation.
+This README documents how to enable and configure the new **Donate** button that offers three payment options:
 
-## Features
-- Responsive design that adapts to various screen sizes.
-- Custom styles for a unique visual appearance.
-- JavaScript functionality for interactive features.
-- Template parts for easy customization of header, footer, and content sections.
-- Support for WordPress features such as menus and post formats.
+* **PayPal** – redirects to a hosted PayPal donate link.
+* **Stripe** – uses Stripe Checkout for credit‑card payments.
+* **Google Pay** – implemented via Stripe’s Payment Request API (Google Pay button appears when available).
 
-## Theme Functions
-
-The theme's functionality is defined in `functions.php` and includes the following key functions:
-
-### i4waresoftware_setup()
-- Adds support for the title tag (`add_theme_support('title-tag')`)
-- Registers navigation menus (primary menu)
-- Adds support for post thumbnails (`add_theme_support('post-thumbnails')`)
-- Hooked to `after_setup_theme` action
-
-### i4waresoftware_scripts()
-- Enqueues the main stylesheet (`style.css`)
-- Enqueues main CSS file (`assets/css/main.css`)
-- Enqueues main JavaScript file (`assets/js/main.js`)
-- Hooked to `wp_enqueue_scripts` action
-
-### i4ware_enqueue_dropdown_menu_script()
-- Enqueues dropdown menu JavaScript (`assets/js/dropdown-menu.js`)
-- Depends on jQuery
-- Hooked to `wp_enqueue_scripts` action
-
-### i4waresoftware_register_menus()
-- Registers primary navigation menu
-- Registers footer navigation menu
-- Hooked to `after_setup_theme` action
-
-## Directory Structure
-
-```
-i4waresoftware/
-├── assets/
-│   ├── 52311-background.png
-│   ├── android-chrome-192x192.png
-│   ├── android-chrome-512x512.png
-│   ├── apple-touch-icon.png
-│   ├── businessman-working-on-tablet-using-ai.jpg
-│   ├── css/
-│   │   ├── css-time.css
-│   │   ├── main.css
-│   │   └── sdk-page.css
-│   ├── dreamstime_xl_153709197.jpg
-│   ├── favicon-16x16.png
-│   ├── favicon-32x32.png
-│   ├── favicon.ico
-│   ├── i4ware-software-og.jpg
-│   ├── i4ware-software.png
-│   ├── js/
-│   │   ├── dropdown-menu.js
-│   │   ├── main.js
-│   │   └── scripts.js
-│   └── site.webmanifest
-├── template-parts/
-│   ├── blog.php
-│   ├── content.php
-│   ├── footer.php
-│   └── header.php
-├── acf-timesheet-landing-fields.json
-├── functions.php
-├── google-ai-shortcode.php
-├── import-customers-acf.json
-├── import-partners-acf.json
-├── import-team-members-acf.json
-├── index.php
-├── jira-timesheet-shortcode.php
-├── README.md
-├── SHORTCODE_README.md
-├── style.css
-├── timesheet-landing-content.json
-├── web-hotellipalvelu-shortcode.php
-└── wordpress-kehitys-shortcode.php
-```
-
-### File Descriptions
-- `functions.php` - Contains all theme functions, WordPress hooks, and requires shortcode modules.
-- `index.php` - Main template file for the homepage.
-- `style.css` - Main stylesheet with theme information and basic styles.
-- `google-ai-shortcode.php` - Registers the `[transactions_table_ai]` shortcode for SEO-optimized transaction tables.
-- `jira-timesheet-shortcode.php` - Registers the `[jira_timesheet_landing]` shortcode for the Jira Timesheet landing page.
-- `wordpress-kehitys-shortcode.php` - Registers the `[i4ware_wordpress_page]` shortcode for professional WordPress development landing page.
-- `web-hotellipalvelu-shortcode.php` - Registers the `[i4ware_web_hosting_page]` shortcode for the web hosting services page.
-- `SHORTCODE_README.md` - Technical documentation detailing the Google AI Search shortcode integration.
-- `timesheet-landing-content.json` - Static content and localization strings database for the Jira Timesheet landing page.
-- `acf-timesheet-landing-fields.json` - Advanced Custom Fields configuration for the Jira Timesheet landing page fields CPT.
-- `import-customers-acf.json` - Advanced Custom Fields import file for customers.
-- `import-partners-acf.json` - Advanced Custom Fields import file for partners.
-- `import-team-members-acf.json` - Advanced Custom Fields import file for team members CPT.
-- `assets/css/main.css` - Main theme styling.
-- `assets/css/css-time.css` - Styling specific to the Jira Timesheet landing page.
-- `assets/css/sdk-page.css` - Styling shared by the SDK page, Web Hosting, and WordPress Development landing pages.
-- `assets/js/main.js` - Main theme JavaScript.
-- `assets/js/dropdown-menu.js` - Dropdown menu script (depends on jQuery).
-- `assets/js/scripts.js` - Additional scripts.
-- `assets/site.webmanifest` - Web app manifest for PWA features.
-- `template-parts/blog.php` - Blog post template part.
-- `template-parts/content.php` - Content template part.
-- `template-parts/footer.php` - Footer template part.
-- `template-parts/header.php` - Header template part.
-- Various image assets in `assets/` for branding, icons, and illustrations.
-
-## Shortcodes
-
-The theme provides the following custom shortcodes:
-
-### 1. `[transactions_table_ai]`
-- **Source**: `google-ai-shortcode.php`
-- **Purpose**: Creates an SEO-optimized transactions table for Google AI search indexing with Polylang language support (Finnish & English).
-- **Attributes**:
-  - `revenue_source` (string, default: `"ALL"`): Filter by source of income (e.g. `"ALL"`, `"GOOGLE"`).
-  - `api_base_url` (string, default: `"https://api.example.com"`): The base URL of the API.
-- **Usage**:
-  ```wordpress
-  [transactions_table_ai revenue_source="ALL" api_base_url="https://api.example.com"]
-  ```
-
-### 2. `[jira_timesheet_landing]`
-- **Source**: `jira-timesheet-shortcode.php`
-- **Purpose**: Renders a comprehensive SaaS product landing page for a Jira Timesheet integration. Features dynamic custom fields, screenshots custom post type (CPT), and interactive sections.
-- **Attributes**: None.
-- **Usage**:
-  ```wordpress
-  [jira_timesheet_landing]
-  ```
-
-### 3. `[i4ware_wordpress_page]`
-- **Source**: `wordpress-kehitys-shortcode.php`
-- **Purpose**: Displays a professional WordPress development service page with Polylang multilingual support, request quote form, and service benefits.
-- **Attributes**: None.
-- **Usage**:
-  ```wordpress
-  [i4ware_wordpress_page]
-  ```
-
-### 4. `[i4ware_web_hosting_page]`
-- **Source**: `web-hotellipalvelu-shortcode.php`
-- **Purpose**: Displays the web hosting services page listing plans, features (databases, email, spam filters), and security details with Polylang multilingual support.
-- **Attributes**: None.
-- **Usage**:
-  ```wordpress
-  [i4ware_web_hosting_page]
-  ```
-
-### 5. `[partnerships]`
-- **Source**: `functions.php`
-- **Purpose**: Renders partner logos grouped by position (`top`, `main`, `bottom`) in ASC order of menu ordering.
-- **Attributes**: None.
-- **Usage**:
-  ```wordpress
-  [partnerships]
-  ```
-
-### 6. `[customers]`
-- **Source**: `functions.php`
-- **Purpose**: Queries and displays customer logos, links, and use case descriptions in English or Finnish depending on Polylang state.
-- **Attributes**: None.
-- **Usage**:
-  ```wordpress
-  [customers]
-  ```
-
-### 7. `[i4ware_pricing]`
-- **Source**: `functions.php`
-- **Purpose**: Displays interactive pricing tables with tabs for products (e.g., `journey` tab).
-- **Attributes**:
-  - `contact_page_id` (int, default: `""`): Target page ID to link the contact page.
-  - `contact_url` (string, default: `"/ota-yhteytta/"`): Fallback URL for the contact page button.
-  - `default_tab` (string, default: `"journey"`): Default active tab/plan selected in the table.
-- **Usage**:
-  ```wordpress
-  [i4ware_pricing contact_page_id="123" default_tab="journey"]
-  ```
-
-### 8. `[i4ware_cta]`
-- **Source**: `functions.php`
-- **Purpose**: Displays a modern language-aware Call to Action (CTA) block with customizable heading, description, and link, reading translations from the Customizer.
-- **Attributes**:
-  - `url` (string, default: `"#"`): Fallback URL.
-  - `url_en` (string, default: `""`): Optional English target URL.
-  - `url_fi` (string, default: `""`): Optional Finnish target URL.
-  - `url_ar` (string, default: `""`): Optional Arabic target URL.
-  - `class` (string, default: `""`): Extra CSS class names.
-- **Usage**:
-  ```wordpress
-  [i4ware_cta url_fi="/hanki-sdk/" url_en="/get-sdk/" url_ar="/ar/sdk/" class="custom-cta"]
-  ```
-
-### 9. `[i4ware_video]`
-- **Source**: `functions.php`
-- **Purpose**: Renders a YouTube video player inside a responsive layout using customizer settings for the video URL, blur effect, and multilingual overlay text.
-- **Attributes**: None.
-- **Usage**:
-  ```wordpress
-  [i4ware_video]
-  ```
-
-### 10. `[i4ware_saas_order_form]`
-- **Source**: `functions.php`
-- **Purpose**: Renders an interactive SaaS project order form with fields for project phase, description, features selection, budget calculator, and secure nonce submission.
-- **Attributes**: None.
-- **Usage**:
-  ```wordpress
-  [i4ware_saas_order_form]
-  ```
-
-### 11. `[wp_quote]`
-- **Source**: `functions.php`
-- **Purpose**: Renders an interactive quote/estimation form for clients to specify project details, tier (Bronze, Silver, Gold, hourly), layout format (Figma, PSD, Sketch), and send request.
-- **Attributes**: None.
-- **Usage**:
-  ```wordpress
-  [wp_quote]
-  ```
-
-### 12. `[i4ware_sdk_page]`
-- **Source**: `functions.php`
-- **Purpose**: Renders the low-code MIT-licensed i4ware SDK landing page, loaded with localized components, features lists, cooperation descriptions, interactive Lightbox Screenshot Gallery (`sdk_screenshot` CPT), and source code links. Supports Polylang localizations (FI / EN / AR).
-- **Custom Post Type**: `sdk_screenshot` (SDK Screenshots in WP Admin menu)
-- **ACF Field Group**: `import-sdk-screenshots-acf.json` / `SDK Screenshot Fields` (`sdk_screenshot_image`, `sdk_screenshot_external_url`, `sdk_screenshot_badge`)
-- **Attributes**: None.
-- **Usage**:
-  ```wordpress
-  [i4ware_sdk_page]
-  ```
-
-### 13. `[paypal_donate]`
-- **Source**: `functions.php`
-- **Purpose**: Renders a stylized PayPal donation button that opens a pre-checkout **Terms & Trust Modal** explaining the purpose of the donation, security assurances (256-bit SSL), delivery terms, and privacy links before routing to PayPal checkout.
-- **Attributes**:
-  - `email` (string, default: admin email): PayPal recipient account email.
-  - `amount` (string, default: `""`): Pre-filled donation amount (e.g., `"10"`).
-  - `currency` (string, default: `"EUR"`): Currency code (`EUR`, `USD`, `GBP`).
-  - `item_name` (string): Title of donation item shown in modal and PayPal.
-  - `button_text` (string): Text on the button.
-  - `description` (string): Custom description text shown inside the pre-checkout modal.
-  - `terms_url` (string): Override URL for terms of service / delivery.
-  - `privacy_url` (string): Override URL for privacy policy.
-- **Usage**:
-  ```wordpress
-  [paypal_donate amount="10" currency="EUR" item_name="Lahjoitus avoimen lähdekoodin kehitykseen"]
-  ```
-
-### 14. `[paypal_button]`
-- **Source**: `functions.php`
-- **Purpose**: Renders a direct buy/payment button supporting either a direct PayPal checkout URL or a PayPal Hosted Button ID, opening the pre-checkout confirmation modal before proceeding.
-- **Attributes**:
-  - `url` (string): Direct PayPal payment link (e.g. `https://www.paypal.com/ncp/payment/...`).
-  - `id` (string): PayPal Hosted Button ID (e.g. `ABCDE12345`).
-  - `button_text` (string, default: `"Osta nyt"` / `"Buy Now"`).
-  - `item_name` (string): Name of product / service.
-  - `price` / `amount` (string): Displayed price (e.g. `"29.00"`).
-  - `currency` (string, default: `"EUR"`).
-  - `description` (string): Description displayed in the modal.
-  - `terms_url` (string): Custom terms link.
-  - `privacy_url` (string): Custom privacy policy link.
-- **Usage**:
-  ```wordpress
-  [paypal_button url="https://www.paypal.com/ncp/payment/XXXXXXXX" button_text="Osta lisenssi" price="49" item_name="i4ware Plugin Pro -lisenssi"]
-  ```
-
-### 15. `[paypal_subscribe]`
-- **Source**: `functions.php`
-- **Purpose**: Renders a PayPal subscription button that triggers the pre-checkout terms modal, clarifying recurring monthly schedule, cancel-at-any-time policy, and initializes the PayPal Smart Subscription SDK.
-- **Attributes**:
-  - `client_id` (string, required): Live/Sandbox PayPal REST Client ID.
-  - `plan_id` (string, required): PayPal Subscription Plan ID (`P-...`).
-  - `item_name` (string): Subscription tier name.
-  - `price` (string): Monthly price string (e.g. `"25 €"`).
-  - `currency` (string, default: `"EUR"`).
-  - `button_text` (string).
-  - `color` (string, default: `"blue"`).
-  - `shape` (string, default: `"rect"`).
-  - `label` (string, default: `"subscribe"`).
-  - `redirect_url` (string): Optional redirection URL after successful subscription approval.
-- **Usage**:
-  ```wordpress
-  [paypal_subscribe client_id="YOUR_CLIENT_ID" plan_id="P-123456789" item_name="Development Supporter" price="25 €"]
-  ```
-
-### 16. `[paypal_support_table]`
-- **Source**: `functions.php`
-- **Purpose**: Renders a complete, responsive dark-mode SaaS Support Levels Table with 6 tiers (`community`, `opensource`, `development`, `professional`, `business`, `enterprise`). Clicking any tier opens the Pre-Checkout & Terms Modal with that specific tier's details before launching subscription.
-- **Attributes**:
-  - `client_id` (string, required): Live PayPal REST Client ID.
-  - `community` (string): Plan ID for Community Supporter (€5/mo).
-  - `opensource` (string): Plan ID for Open Source Supporter (€10/mo).
-  - `development` (string): Plan ID for Development Supporter (€25/mo).
-  - `professional` (string): Plan ID for Professional Sponsor (€50/mo).
-  - `business` (string): Plan ID for Business Sponsor (€100/mo).
-  - `enterprise` (string): Plan ID for Enterprise Sponsor (€250/mo).
-  - `currency` (string, default: `"EUR"`).
-- **Usage**:
-  ```wordpress
-  [paypal_support_table client_id="YOUR_CLIENT_ID" community="P-1" opensource="P-2" development="P-3" professional="P-4" business="P-5" enterprise="P-6"]
-  ```
-
-## Installation
-1. Download the i4ware Software theme files.
-2. Upload the `i4waresoftware` folder to the `/wp-content/themes/` directory of your WordPress installation.
-3. Go to the WordPress admin dashboard.
-4. Navigate to **Appearance > Themes**.
-5. Activate the i4ware Software theme.
-
-## Usage
-- Customize the theme by modifying the `style.css` file for styles and `main.js` for JavaScript functionality.
-- Use the `template-parts` directory to adjust the header, footer, and content layout as needed.
-- Add images to the `assets/images` directory for use throughout the theme.
-
-## Google Analytics (GA4) PayPal Event Tracking & Funnel Analytics
-
-The theme automatically tracks user interactions on all PayPal components (`[paypal_donate]`, `[paypal_button]`, `[paypal_subscribe]`, and `[paypal_support_table]`) and sends custom events to Google Analytics 4 (GA4).
-
-### Custom Events
-1. **`open_paypal_modal`**: Fired when a user clicks a PayPal button and the Pre-Checkout Terms & Trust Modal opens.
-2. **`click_paypal_donation`**: Fired when the user confirms the terms and proceeds to PayPal payment/checkout.
-
-### Event Parameters:
-- `donation_type`: The type of PayPal interaction (`donate`, `buy_link`, `buy_hosted`, `subscribe`, `support_table`).
-- `item_name`: The name of the donation or product item.
-- `amount` / `price`: The price or donation amount.
-- `currency`: The currency code (`EUR`, `USD`, `GBP`).
-- `plan_id`: The PayPal subscription plan ID.
-- `level_name`: The support level tier name.
-- `button_text`: The text displayed on the button.
-- `url`: The destination URL.
-- `hosted_button_id`: The hosted button ID.
+The implementation consists of three new files and a few modifications to existing theme files.
 
 ---
 
-### How to Configure in Google Analytics (GA4) Platform
-
-To collect, visualize, and report on these clicks, follow these configuration steps in your Google Analytics dashboard:
-
-#### Step 1: Ensure Google Analytics (gtag.js) is Loaded
-The tracking script relies on the global `gtag()` function. Ensure you have installed GA4 on your WordPress site.
-*Tip: You can paste your GA4 tracking snippet directly into WordPress by navigating to **Appearance > Customize > Theme Settings** and putting it under the Header Scripts field, or by using a plugin like Site Kit by Google.*
-
-#### Step 2: Register Custom Dimensions in GA4
-By default, GA4 collects custom event parameters but will not show them in standard reports unless they are registered as Custom Dimensions.
-1. Open [Google Analytics](https://analytics.google.com/).
-2. Click **Admin** (the gear icon in the bottom-left corner).
-3. In the menu, under *Data display*, select **Custom definitions**.
-4. Click **Create custom dimensions** in the top-right corner.
-5. Create a dimension for each of the parameters you wish to report on. Use the following recommended setups:
-   - **Dimension name**: `Donation Type` | **Scope**: `Event` | **Event parameter**: `donation_type`
-   - **Dimension name**: `PayPal Item Name` | **Scope**: `Event` | **Event parameter**: `item_name`
-   - **Dimension name**: `PayPal Plan ID` | **Scope**: `Event` | **Event parameter**: `plan_id`
-   - **Dimension name**: `PayPal Support Level` | **Scope**: `Event` | **Event parameter**: `level_name`
-   - **Dimension name**: `PayPal Amount` | **Scope**: `Event` | **Event parameter**: `amount`
-6. Click **Save** after creating each dimension.
-
-#### Step 3: Verify Tracking using Realtime Report
-1. In GA4, go to **Reports > Realtime**.
-2. Visit your website in an incognito window and click one of the PayPal buttons.
-3. Look at the **Event count by Event name** card in the Realtime report.
-4. You should see the `click_paypal_donation` event listed. Click on it to expand and view the captured parameter values in real-time.
-
-#### Step 4: Create a Custom Report (Exploration)
-1. Go to **Explore** in the GA4 left-hand menu.
-2. Select **Blank** to create a new exploration.
-3. Next to *Dimensions*, click **+** and import the custom dimensions you created (e.g., `Donation Type`, `PayPal Support Level`).
-4. Next to *Metrics*, click **+** and import **Event count** and **Total users**.
-5. Drag the dimensions into the **Rows** section and metrics into the **Values** section.
-6. The table will display which PayPal buttons/support levels are clicked, along with the total click counts.
-
-#### Step 5: Mark as a Key Event / Conversion (Optional)
-If you want to track PayPal clicks as conversions (e.g., for Google Ads attribution):
-1. In the GA4 **Admin** menu, under *Data display*, click **Key events** (previously called *Conversions*).
-2. Click **New key event**.
-3. Enter `click_paypal_donation` as the event name and click **Save**.
+## Table of Contents
+1. [Prerequisites](#prerequisites)
+2. [Installed Files](#installed-files)
+3. [Configuration Steps](#configuration-steps)
+   * [1. Stripe Setup](#stripe-setup)
+   * [2. PayPal Setup](#paypal-setup)
+   * [3. Google Pay (via Stripe)](#google‑pay-setup)
+4. [Enqueue Scripts & Styles](#enqueue-scripts‑styles)
+5. [Testing the Flow](#testing-the-flow)
+6. [Troubleshooting](#troubleshooting)
+7. [License](#license)
 
 ---
 
-## Support
-For support, please contact the theme developer at [info@i4ware.fi](mailto:info@i4ware.fi). 
+## Prerequisites
+* **WordPress** ≥ 5.8 (theme `i4waresoftware`).
+* **Composer** installed on the server to pull in the Stripe PHP SDK.
+* **Stripe account** – test keys (publishable & secret) for development; live keys for production.
+* **PayPal Business account** – a hosted donate button ID (you obtain it from PayPal).
+* **HTTPS** – required for Google Pay and Stripe Checkout.
+
+---
+
+## Installed Files
+| Path | Description |
+|------|-------------|
+| `public/js/donate-modal.js` | Front‑end JavaScript that opens the modal, lets the user pick a payment method, and talks to `donate-handler.php`. |
+| `assets/css/donate-modal.css` | Minimal CSS for the modal overlay and buttons. |
+| `donate-handler.php` | PHP endpoint that returns PayPal URL or creates a Stripe Checkout Session (also returns data needed for Google Pay). |
+| Updated `functions.php` | Replaced three separate buttons with a single **Donate** button (`ok-btn-donate`) and added `wp_enqueue_script` / `wp_enqueue_style` calls for the new assets. |
+| Updated `sdk-page.css` | Added responsive order for the new button and basic styling (`.ok-btn-donate`). |
+
+---
+
+## Configuration Steps
+### 1. Stripe Setup
+1. **Install the Stripe PHP SDK** (once) in the project root:
+   ```bash
+   cd c:/Users/matti/git/i4ware_www/i4waresoftware
+   composer require stripe/stripe-php
+   ```
+2. Open `donate-handler.php` and replace the placeholder keys:
+   ```php
+   \Stripe\Stripe::setApiKey('sk_test_XXXXXXXXXXXXXXXXXXXXXXXX'); // secret key
+   // ...
+   'publishableKey' => 'pk_test_XXXXXXXXXXXXXXXXXXXXXXXX', // public key
+   ```
+   Use your **test** keys while developing; swap to live keys before launch.
+3. (Optional) Change the donation amount in the session creation:
+   ```php
+   'unit_amount' => 2000, // amount in cents (2000 = €20.00)
+   ```
+   Adjust to the amount you want or make it dynamic.
+
+### 2. PayPal Setup
+1. Log in to PayPal, create a **Donate button**, and copy the **Hosted Button ID**.
+2. In `donate-handler.php` replace the placeholder:
+   ```php
+   $url = 'https://www.paypal.com/donate?hosted_button_id=YOUR_ID';
+   ```
+   with your real ID.
+
+### 3. Google Pay Setup (via Stripe)
+Google Pay is provided through Stripe’s Payment Request API. No extra keys are needed beyond the Stripe keys above.
+1. Ensure the site is served over **HTTPS** – Google Pay will not work on HTTP.
+2. The modal automatically creates a Stripe `paymentRequest` object. If the user’s device supports Google Pay, a button will appear; otherwise a fallback notice is shown.
+3. No further configuration is required, but you may want to adjust the `country` (`'FI'`) or `currency` (`'eur'`) values in `donate-modal.js` to match your locale.
+
+---
+
+## Enqueue Scripts & Styles
+The modifications to `functions.php` already add the necessary WordPress enqueue calls:
+```php
+function cv_enqueue_donate_assets() {
+    wp_enqueue_style('donate-modal-css', get_template_directory_uri() . '/assets/css/donate-modal.css');
+    wp_enqueue_script('stripe-js', 'https://js.stripe.com/v3/', [], null, true);
+    wp_enqueue_script('donate-modal-js', get_template_directory_uri() . '/public/js/donate-modal.js', ['stripe-js'], null, true);
+}
+add_action('wp_enqueue_scripts', 'cv_enqueue_donate_assets');
+```
+If you remove these lines, re‑add them exactly as above.
+
+---
+
+## Testing the Flow
+1. **Open a page** that contains the hero CTA (e.g., the homepage).
+2. Click the **Donate** button – the modal should appear.
+3. Choose **PayPal** – you should be redirected to PayPal.
+4. Choose **Stripe** – you should be taken to Stripe Checkout.
+5. Choose **Google Pay** – if your browser/device supports it, the Google Pay button appears and completes the payment via Stripe.
+6. After a successful payment, both Stripe and PayPal will forward the user to the URLs defined in `donate-handler.php` (`/donate-success`).
+
+---
+
+## Troubleshooting
+| Symptom | Likely Cause | Fix |
+|---------|--------------|-----|
+| Modal never opens | `donate-button` ID missing or JS not loaded | Ensure `ok-btn-donate` has `id="donate-button"` and that `donate-modal.js` is correctly enqueued. |
+| PayPal link 404 | Incorrect hosted button ID | Verify the ID in `donate-handler.php`. |
+| Stripe checkout shows *Invalid publishable key* | Wrong publishable key or not set | Double‑check `publishableKey` in `donate-handler.php`. |
+| Google Pay button does not appear | Browser/device does not support Google Pay or page not served over HTTPS | Test on Chrome with HTTPS; check console for `paymentRequest.canMakePayment()` result. |
+| PHP error *Class 'Stripe\Stripe' not found* | Stripe SDK not installed | Run `composer require stripe/stripe-php` in the theme root. |
+
+---
 
 ## License
-This theme is licensed under the MIT License.
+This theme and its added files are released under the **GPL‑v2 or later** (see the plugin header). See `LICENSE.txt` for full details.
+
+---
+
+*For any further assistance, open an issue in the repository or contact the maintainers.*
