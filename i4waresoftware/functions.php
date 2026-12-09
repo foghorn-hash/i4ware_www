@@ -9,6 +9,8 @@ if (!defined('ABSPATH')) {
 require_once(get_template_directory() . '/google-ai-shortcode.php');
 require_once(get_template_directory() . '/jira-timesheet-shortcode.php');
 require_once(get_template_directory() . '/wordpress-kehitys-shortcode.php');
+require_once(get_template_directory() . '/wp-ai-agents-shortcode.php');
+require_once(get_template_directory() . '/job-seeker-autopilot-shortcode.php');
 require_once(get_template_directory() . '/web-hotellipalvelu-shortcode.php');
 require_once(get_template_directory() . '/affiliate-programs-shortcode.php');
 require_once(get_template_directory() . '/bulk-screenshots.php');
@@ -28,6 +30,14 @@ function i4waresoftware_setup()
 
     // Add support for post thumbnails
     add_theme_support('post-thumbnails');
+
+    // Add support for WordPress Customizer logo (Appearance -> Customize -> Site Identity)
+    add_theme_support('custom-logo', array(
+        'height'      => 120,
+        'width'       => 120,
+        'flex-height' => true,
+        'flex-width'  => true,
+    ));
 }
 
 // Hook the setup function to the after_setup_theme action
@@ -1816,8 +1826,8 @@ function i4ware_video_shortcode($atts)
 
     $wrap_classes = 'i4ware-video-wrap' . ($blur ? ' blur' : '');
 
-    $html = '<div class="' . esc_attr($wrap_classes) . '" style="position:relative;max-width:900px;margin:16px auto;border-radius:8px;overflow:hidden;">';
-    $html .= '<iframe src="' . esc_url($embed) . '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="width:100%;height:420px;border:0;display:block;"></iframe>';
+    $html = '<div class="' . esc_attr($wrap_classes) . '" style="position:relative;width:100%;max-width:1400px;aspect-ratio:16/9;margin:24px auto;border-radius:12px;overflow:hidden;">';
+    $html .= '<iframe src="' . esc_url($embed) . '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:0;display:block;"></iframe>';
     if ($overlay_text) {
         $html .= '<div class="i4ware-video-overlay" style="position:absolute;left:16px;top:16px;color:#fff;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,0.6);">' . esc_html($overlay_text) . '</div>';
     }
@@ -1833,6 +1843,20 @@ add_action('init', function () {
     pll_register_string('i4ware', 'Sisältö on tehty AI:lla');
     pll_register_string('i4ware', 'Content is generated with AI');
     pll_register_string('i4ware', 'تم إنشاء المحتوى بواسطة الذكاء الاصطناعي');
+
+    // Hero blog link (Katso blogi) & footer links
+    pll_register_string('i4ware', 'Katso blogi');
+    pll_register_string('i4ware', 'Read our blog');
+    pll_register_string('i4ware', 'تصفح المدونة');
+    pll_register_string('i4ware', 'Asiakkaat');
+    pll_register_string('i4ware', 'Customers');
+    pll_register_string('i4ware', 'العملاء');
+    pll_register_string('i4ware', 'Kumppanuudet');
+    pll_register_string('i4ware', 'Partnerships');
+    pll_register_string('i4ware', 'الشراكات');
+    pll_register_string('i4ware', 'Blogi');
+    pll_register_string('i4ware', 'Blog');
+    pll_register_string('i4ware', 'المدونة');
 
     pll_register_string('i4ware', 'Project starting phase');
     pll_register_string('i4ware', 'Idea');
@@ -4081,10 +4105,39 @@ function i4ware_is_media_layout_request()
         return false;
     }
 
-    if (function_exists('is_page') && (is_page('media') || is_page_template('page-media.php') || 'page-media.php' === get_page_template_slug(get_queried_object_id()))) {
-        return true;
+    $media_templates = array('template-media.php', 'page-media.php');
+
+    // 1. Check Customizer Front Page layout toggle (works even when homepage is Latest Posts or Static Front Page)
+    if (function_exists('is_front_page') && is_front_page()) {
+        if ('template-media.php' === get_theme_mod('i4ware_front_page_template', 'default')) {
+            return true;
+        }
+        $front_id = (int) get_queried_object_id();
+        if ($front_id <= 0) {
+            $front_id = (int) get_option('page_on_front');
+        }
+        if ($front_id > 0) {
+            $front_tpl = (string) get_post_meta($front_id, '_wp_page_template', true);
+            if (in_array($front_tpl, $media_templates, true)) {
+                return true;
+            }
+        }
     }
 
+    // 2. Check standard WordPress Page template assignment or slug "media"
+    if (function_exists('is_page')) {
+        $qid      = (int) get_queried_object_id();
+        $tpl_slug = $qid > 0 ? (string) get_post_meta($qid, '_wp_page_template', true) : '';
+        if (
+            is_page('media')
+            || is_page_template($media_templates)
+            || in_array($tpl_slug, $media_templates, true)
+        ) {
+            return true;
+        }
+    }
+
+    // 3. Direct virtual route fallback for /media and /en/media
     $request_uri = isset($_SERVER['REQUEST_URI']) ? (string) $_SERVER['REQUEST_URI'] : '';
     $request_path = wp_parse_url($request_uri, PHP_URL_PATH);
     if (!is_string($request_path)) {
@@ -4102,13 +4155,95 @@ function i4ware_is_media_layout_request()
     }
 
     $normalized = strtolower(trim($relative_path, '/'));
-    return ($normalized === 'media' || $normalized === 'en/media');
+    return ($normalized === 'media' || $normalized === 'en/media' || $normalized === 'ar/media');
 }
 
-// Explicitly register the custom page template so Gutenberg always enables the Template dropdown immediately
+// Explicitly register template-media.php in both Classic/REST theme templates AND Gutenberg block editor settings
 add_filter('theme_page_templates', function ($templates) {
-    $templates['page-media.php'] = 'i4ware Media Editorial (/media)';
+    $templates['template-media.php'] = 'i4ware Media Editorial (/media)';
     return $templates;
+});
+
+add_filter('block_editor_settings_all', function ($settings) {
+    if (!isset($settings['availableTemplates']) || !is_array($settings['availableTemplates'])) {
+        $settings['availableTemplates'] = array();
+    }
+    $settings['availableTemplates']['template-media.php'] = 'i4ware Media Editorial (/media)';
+    return $settings;
+});
+
+// Customizer setting: Ulkoasu -> Mukauta -> Etusivun ulkoasu (1-click Front Page switch)
+add_action('customize_register', function ($wp_customize) {
+    $wp_customize->add_section('i4ware_front_page_layout_section', array(
+        'title'    => __('Etusivun ulkoasu (Template)', 'i4waresoftware'),
+        'priority' => 25,
+    ));
+    $wp_customize->add_setting('i4ware_front_page_template', array(
+        'default'           => 'default',
+        'sanitize_callback' => function ($val) {
+            return ('template-media.php' === $val) ? 'template-media.php' : 'default';
+        },
+        'transport'         => 'refresh',
+    ));
+    $wp_customize->add_control('i4ware_front_page_template', array(
+        'label'   => __('Etusivun sivupohja', 'i4waresoftware'),
+        'section' => 'i4ware_front_page_layout_section',
+        'type'    => 'select',
+        'choices' => array(
+            'default'            => __('Oletus (i4ware sininen teema)', 'i4waresoftware'),
+            'template-media.php' => __('i4ware Media Editorial (/media)', 'i4waresoftware'),
+        ),
+    ));
+
+    // Media-templaatin yläosan hero-kuva mediakirjastosta
+    $wp_customize->add_setting('i4ware_media_hero_image', array(
+        'default'           => 0,
+        'sanitize_callback' => 'absint',
+        'transport'         => 'refresh',
+    ));
+    $wp_customize->add_control(new WP_Customize_Media_Control($wp_customize, 'i4ware_media_hero_image', array(
+        'label'       => __('Media-sivupohjan yläosan hero-kuva', 'i4waresoftware'),
+        'description' => __('Valitse yläosan kuva WordPressin mediakirjastosta (korvaa mustavalkoisen arkkitehtuurikuvan).', 'i4waresoftware'),
+        'section'     => 'i4ware_front_page_layout_section',
+        'mime_type'   => 'image',
+    )));
+
+    // Media-templaatin 3D / editorial-kuva mediakirjastosta
+    $wp_customize->add_setting('i4ware_media_editorial_image', array(
+        'default'           => 0,
+        'sanitize_callback' => 'absint',
+        'transport'         => 'refresh',
+    ));
+    $wp_customize->add_control(new WP_Customize_Media_Control($wp_customize, 'i4ware_media_editorial_image', array(
+        'label'       => __('Media-sivupohjan 3D / editorial-kuva', 'i4waresoftware'),
+        'description' => __('Valitse kuva WordPressin mediakirjastosta (korvaa 3D-spiraalikuvan).', 'i4waresoftware'),
+        'section'     => 'i4ware_front_page_layout_section',
+        'mime_type'   => 'image',
+    )));
+
+    // Media-templaatin Työt-korttien kuvat mediakirjastosta (kortit 1–6)
+    $work_card_labels = array(
+        1 => __('Työt-kortti 1: Timesheet for Jira', 'i4waresoftware'),
+        2 => __('Työt-kortti 2: i4ware AI Avatar', 'i4waresoftware'),
+        3 => __('Työt-kortti 3: i4ware SDK & Pilvialustat', 'i4waresoftware'),
+        4 => __('Työt-kortti 4: Web-hotelli & WordPress', 'i4waresoftware'),
+        5 => __('Työt-kortti 5: Pelikehitys & Pelillistäminen', 'i4waresoftware'),
+        6 => __('Työt-kortti 6: Mainospaikat & Tukimaksut', 'i4waresoftware'),
+    );
+    foreach ($work_card_labels as $card_idx => $card_label) {
+        $setting_id = 'i4ware_media_work_image_' . $card_idx;
+        $wp_customize->add_setting($setting_id, array(
+            'default'           => 0,
+            'sanitize_callback' => 'absint',
+            'transport'         => 'refresh',
+        ));
+        $wp_customize->add_control(new WP_Customize_Media_Control($wp_customize, $setting_id, array(
+            'label'       => $card_label,
+            'description' => __('Valitse kortin taustakuva mediakirjastosta (valinnainen).', 'i4waresoftware'),
+            'section'     => 'i4ware_front_page_layout_section',
+            'mime_type'   => 'image',
+        )));
+    }
 });
 
 add_filter('pre_handle_404', function ($preempt, $wp_query) {
@@ -4139,7 +4274,17 @@ add_filter('template_include', function ($template) {
 
 add_filter('pre_get_document_title', function ($title) {
     if (i4ware_is_media_layout_request()) {
-        return 'Digital way to vision — i4ware Software';
+        $tagline   = trim((string) get_bloginfo('description'));
+        $site_name = trim((string) get_bloginfo('name'));
+        if ($tagline !== '' && $site_name !== '') {
+            return $tagline . ' — ' . $site_name;
+        }
+        if ($site_name !== '') {
+            return $site_name;
+        }
+        if ($tagline !== '') {
+            return $tagline;
+        }
     }
     return $title;
 }, 99);
@@ -4157,14 +4302,9 @@ add_action('wp_enqueue_scripts', function () {
         return;
     }
 
-    // Dequeue conflicting default blue theme styles and nav scripts on /media
-    wp_dequeue_style('i4waresoftware-style');
-    wp_dequeue_style('i4waresoftware-main');
+    // Keep default theme CSS/JS (main.css, main.js, style.css, sdk-page.css) so page shortcodes,
+    // pricing tabs, and blocks render identically to the default template. Only dequeue old tk-mega CSS & legacy dropdown JS.
     wp_dequeue_style('tk-mega-style');
-    wp_dequeue_style('i4ware-sdk-page');
-
-    wp_dequeue_script('i4waresoftware-main');
     wp_dequeue_script('dropdown-menu');
-    wp_dequeue_script('tk-mega-script');
 }, 99);
 

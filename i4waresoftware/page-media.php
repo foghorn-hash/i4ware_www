@@ -1,8 +1,7 @@
 <?php
 /**
- * Template Name: i4ware Media Editorial (/media)
- * Template Post Type: page
- * Description: Erillinen minimalistinen, korkean kontrastin /media-ulkoasu (i4ware Software).
+ * Standalone i4ware Media Editorial Layout (/media)
+ * Selectable via template-media.php ("i4ware Media Editorial (/media)").
  *
  * @package i4waresoftware
  */
@@ -11,19 +10,380 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$lang = function_exists( 'pll_current_language' ) ? pll_current_language() : 'fi';
+$lang = function_exists( 'pll_current_language' ) ? strtolower( (string) pll_current_language() ) : 'fi';
 $req_uri_path = isset( $_SERVER['REQUEST_URI'] ) ? strtolower( (string) strtok( wp_unslash( $_SERVER['REQUEST_URI'] ), '?' ) ) : '';
-if ( preg_match( '#/en/media/?$#', $req_uri_path ) || ( isset( $_GET['lang'] ) && 'en' === strtolower( sanitize_text_field( wp_unslash( $_GET['lang'] ) ) ) ) ) {
+if ( preg_match( '#/en/media/?$#', $req_uri_path ) ) {
 	$lang = 'en';
+} elseif ( preg_match( '#/ar/media/?$#', $req_uri_path ) ) {
+	$lang = 'ar';
 }
-if ( 'en' !== $lang ) {
+if ( isset( $_GET['lang'] ) ) {
+	$q_lang = strtolower( sanitize_text_field( wp_unslash( $_GET['lang'] ) ) );
+	if ( in_array( $q_lang, array( 'fi', 'en', 'ar' ), true ) ) {
+		$lang = $q_lang;
+	}
+}
+if ( ! in_array( $lang, array( 'fi', 'en', 'ar' ), true ) ) {
 	$lang = 'fi';
 }
 
 $theme_uri  = get_template_directory_uri();
 $media_uri  = $theme_uri . '/assets/media-layout';
 $home_url   = home_url( '/' );
-$ver        = '1.0.0';
+$ver        = '2.2.0';
+
+// Site Name and Customizer Logo (Custom Logo -> Site Icon -> theme default logo)
+$i4m_site_name = trim( (string) get_bloginfo( 'name' ) );
+if ( '' === $i4m_site_name ) {
+	$i4m_site_name = 'i4ware Software';
+}
+
+$i4m_custom_logo_url = '';
+$i4m_custom_logo_id  = (int) get_theme_mod( 'custom_logo' );
+if ( $i4m_custom_logo_id > 0 ) {
+	$i4m_logo_src = wp_get_attachment_image_url( $i4m_custom_logo_id, 'full' );
+	if ( $i4m_logo_src ) {
+		$i4m_custom_logo_url = $i4m_logo_src;
+	}
+}
+if ( '' === $i4m_custom_logo_url && function_exists( 'get_site_icon_url' ) ) {
+	$i4m_site_icon = get_site_icon_url( 512 );
+	if ( $i4m_site_icon ) {
+		$i4m_custom_logo_url = $i4m_site_icon;
+	}
+}
+if ( '' === $i4m_custom_logo_url ) {
+	$i4m_custom_logo_url = $theme_uri . '/assets/i4ware-software.png';
+}
+
+// Customizer Media Library images (Editorial 3D image & Hero image)
+$i4m_editorial_img_url = $media_uri . '/editorial-swirl-3d.jpg';
+$i4m_editorial_img_alt = 'Sculptural 3D abstract swirl';
+$i4m_editorial_img_id  = (int) get_theme_mod( 'i4ware_media_editorial_image', 0 );
+if ( $i4m_editorial_img_id > 0 ) {
+	$i4m_ed_src = wp_get_attachment_image_url( $i4m_editorial_img_id, 'full' );
+	if ( $i4m_ed_src ) {
+		$i4m_editorial_img_url = $i4m_ed_src;
+		$i4m_ed_alt            = trim( (string) get_post_meta( $i4m_editorial_img_id, '_wp_attachment_image_alt', true ) );
+		if ( '' !== $i4m_ed_alt ) {
+			$i4m_editorial_img_alt = $i4m_ed_alt;
+		}
+	}
+}
+
+$i4m_hero_img_url = $media_uri . '/hero-architecture-bw.jpg';
+$i4m_hero_img_alt = 'Minimalist monochrome architectural geometry';
+$i4m_hero_img_id  = (int) get_theme_mod( 'i4ware_media_hero_image', 0 );
+if ( $i4m_hero_img_id > 0 ) {
+	$i4m_hr_src = wp_get_attachment_image_url( $i4m_hero_img_id, 'full' );
+	if ( $i4m_hr_src ) {
+		$i4m_hero_img_url = $i4m_hr_src;
+		$i4m_hr_alt       = trim( (string) get_post_meta( $i4m_hero_img_id, '_wp_attachment_image_alt', true ) );
+		if ( '' !== $i4m_hr_alt ) {
+			$i4m_hero_img_alt = $i4m_hr_alt;
+		}
+	}
+}
+
+$i4m_work_images = array();
+for ( $i4m_w = 1; $i4m_w <= 6; $i4m_w++ ) {
+	$i4m_wid = (int) get_theme_mod( 'i4ware_media_work_image_' . $i4m_w, 0 );
+	$i4m_work_images[ $i4m_w ] = array( 'url' => '', 'alt' => '' );
+	if ( $i4m_wid > 0 ) {
+		$i4m_wsrc = wp_get_attachment_image_url( $i4m_wid, 'large' );
+		if ( $i4m_wsrc ) {
+			$i4m_work_images[ $i4m_w ] = array(
+				'url' => $i4m_wsrc,
+				'alt' => trim( (string) get_post_meta( $i4m_wid, '_wp_attachment_image_alt', true ) ),
+			);
+		}
+	}
+}
+
+// Build Fi / En / Ar language switcher items (uses Polylang URLs on real WP pages, or /media virtual routes)
+$i4m_is_virtual_media = ! ( function_exists( 'is_page' ) && is_page() ) && ! ( function_exists( 'is_front_page' ) && is_front_page() );
+$i4m_lang_items       = array(
+	'fi' => array(
+		'code'   => 'fi',
+		'label'  => 'Fi',
+		'title'  => 'Suomi',
+		'url'    => $i4m_is_virtual_media ? home_url( '/media/' ) : home_url( '/' ),
+		'active' => ( 'fi' === $lang ),
+	),
+	'en' => array(
+		'code'   => 'en',
+		'label'  => 'En',
+		'title'  => 'English',
+		'url'    => $i4m_is_virtual_media ? home_url( '/en/media/' ) : home_url( '/en/' ),
+		'active' => ( 'en' === $lang ),
+	),
+	'ar' => array(
+		'code'   => 'ar',
+		'label'  => 'Ar',
+		'title'  => 'العربية',
+		'url'    => $i4m_is_virtual_media ? home_url( '/ar/media/' ) : home_url( '/ar/' ),
+		'active' => ( 'ar' === $lang ),
+	),
+);
+
+if ( ! $i4m_is_virtual_media && function_exists( 'pll_the_languages' ) ) {
+	$i4m_pll_raw = pll_the_languages( array( 'raw' => 1 ) );
+	if ( is_array( $i4m_pll_raw ) ) {
+		foreach ( $i4m_pll_raw as $i4m_pll_lang ) {
+			$i4m_slug = isset( $i4m_pll_lang['slug'] ) ? sanitize_key( $i4m_pll_lang['slug'] ) : '';
+			if ( isset( $i4m_lang_items[ $i4m_slug ] ) ) {
+				if ( ! empty( $i4m_pll_lang['url'] ) ) {
+					$i4m_lang_items[ $i4m_slug ]['url'] = $i4m_pll_lang['url'];
+				}
+				$i4m_lang_items[ $i4m_slug ]['active'] = ! empty( $i4m_pll_lang['current_lang'] );
+			}
+		}
+	}
+}
+
+// Tagline (WordPress Site Tagline, automatically translated via Polylang for FI / EN / AR)
+$i4m_tagline = trim( (string) get_bloginfo( 'description' ) );
+if ( '' === $i4m_tagline ) {
+	$i4m_tagline = trim( (string) get_theme_mod( "hero_title_$lang", '' ) );
+}
+if ( '' === $i4m_tagline ) {
+	$i4m_tagline = 'Digital way to vision';
+}
+
+// AI Content Notice with Polylang support (FI / EN / AR)
+$i4m_ai_defaults = array(
+	'fi' => 'Sisältö on tehty AI:lla',
+	'en' => 'Content is generated with AI',
+	'ar' => 'تم إنشاء المحتوى بواسطة الذكاء الاصطناعي',
+);
+$i4m_ai_note_text = isset( $i4m_ai_defaults[ $lang ] ) ? $i4m_ai_defaults[ $lang ] : $i4m_ai_defaults['en'];
+if ( function_exists( 'pll__' ) ) {
+	$i4m_pll_fi_translated = pll__( $i4m_ai_defaults['fi'] );
+	if ( 'fi' === $lang && ! empty( $i4m_pll_fi_translated ) ) {
+		$i4m_ai_note_text = $i4m_pll_fi_translated;
+	} elseif ( ! empty( $i4m_pll_fi_translated ) && $i4m_pll_fi_translated !== $i4m_ai_defaults['fi'] ) {
+		$i4m_ai_note_text = $i4m_pll_fi_translated;
+	} else {
+		$i4m_pll_lang_specific = pll__( $i4m_ai_note_text );
+		if ( ! empty( $i4m_pll_lang_specific ) ) {
+			$i4m_ai_note_text = $i4m_pll_lang_specific;
+		}
+	}
+}
+
+// Current WordPress page title, body content (leipäteksti), and child pages (matching default template)
+$i4m_has_wp_post  = false;
+$i4m_page_title   = '';
+$i4m_page_content = '';
+$i4m_child_pages  = array();
+if ( ! $i4m_is_virtual_media && have_posts() ) {
+	the_post();
+	$i4m_has_wp_post  = true;
+	$i4m_page_title   = trim( wp_strip_all_tags( get_the_title() ) );
+	$i4m_raw_content  = get_the_content();
+	if ( '' !== trim( (string) $i4m_raw_content ) ) {
+		$i4m_page_content = apply_filters( 'the_content', $i4m_raw_content );
+	}
+	$i4m_child_pages = get_pages(
+		array(
+			'child_of'    => get_the_ID(),
+			'sort_column' => 'menu_order',
+		)
+	);
+}
+
+$i4m_fallback_leads = array(
+	'fi' => 'Me rakennamme yritykselle vision mukaisen digitaalisen palvelu- ja asiakaskokemuksen. Uudistamme digitaalista liiketoimintaa tekoälyllä, Atlassian-tuotteilla ja räätälöidyillä ohjelmistoilla. i4ware Software on innovatiivinen kumppani, joka perehtyy yritysten liiketoimintaan ja tekee niihin soveltuvia tulevaisuuden ratkaisuja.',
+	'en' => 'We build digital service and customer experiences aligned with your vision. We renew digital business with AI solutions, Atlassian Marketplace products, and custom software engineering. i4ware Software is an innovative partner dedicated to understanding your business and crafting future-ready digital solutions.',
+	'ar' => 'نبني تجارب خدمات وعملاء رقمية متوافقة مع رؤيتكم. نجدد الأعمال الرقمية بحلول الذكاء الاصطناعي ومنتجات Atlassian Marketplace والبرمجيات المخصصة. i4ware Software شريك مبتكر يكرس جهوده لفهم أعمالكم وتطوير حلول رقمية جاهزة للمستقبل.',
+);
+$i4m_fallback_lead = trim( (string) get_theme_mod( "hero_text_$lang", '' ) );
+if ( '' === $i4m_fallback_lead ) {
+	$i4m_fallback_lead = isset( $i4m_fallback_leads[ $lang ] ) ? $i4m_fallback_leads[ $lang ] : $i4m_fallback_leads['en'];
+}
+
+// Customizer Hero Section title & text per language (Ulkoasu -> Mukauta -> Hero Section)
+$i4m_custom_hero_titles = array(
+	'fi' => trim( (string) get_theme_mod( 'hero_title_fi', 'Mitä teemme?' ) ),
+	'en' => trim( (string) get_theme_mod( 'hero_title_en', 'What do we do?' ) ),
+	'ar' => trim( (string) get_theme_mod( 'hero_title_ar', 'ماذا نفعل؟' ) ),
+);
+$i4m_custom_hero_texts = array(
+	'fi' => trim( (string) get_theme_mod( 'hero_text_fi', 'Luomme koodia, joka ratkaisee ongelmasi.' ) ),
+	'en' => trim( (string) get_theme_mod( 'hero_text_en', 'We create code that solves your problems.' ) ),
+	'ar' => trim( (string) get_theme_mod( 'hero_text_ar', 'نبتكر برمجيات تحل مشكلاتك.' ) ),
+);
+$i4m_ice_hero_title = ! empty( $i4m_custom_hero_titles[ $lang ] ) ? $i4m_custom_hero_titles[ $lang ] : $i4m_custom_hero_titles['fi'];
+$i4m_ice_hero_text  = ! empty( $i4m_custom_hero_texts[ $lang ] ) ? $i4m_custom_hero_texts[ $lang ] : $i4m_custom_hero_texts['fi'];
+
+$i4m_custom_hero_btn_texts = array(
+	'fi' => trim( (string) get_theme_mod( 'hero_button_text_fi', 'Atlassian Marketplace' ) ),
+	'en' => trim( (string) get_theme_mod( 'hero_button_text_en', 'Atlassian Marketplace' ) ),
+	'ar' => trim( (string) get_theme_mod( 'hero_button_text_ar', 'Atlassian Marketplace' ) ),
+);
+$i4m_ice_hero_btn_text = ! empty( $i4m_custom_hero_btn_texts[ $lang ] ) ? $i4m_custom_hero_btn_texts[ $lang ] : 'Atlassian Marketplace';
+$i4m_ice_hero_btn_url  = trim( (string) get_theme_mod( 'hero_button_link', 'https://marketplace.atlassian.com/search?query=i4ware' ) );
+if ( '' === $i4m_ice_hero_btn_url ) {
+	$i4m_ice_hero_btn_url = 'https://marketplace.atlassian.com/search?query=i4ware';
+}
+
+// Polylang-aware "Katso blogi" link text & URL (FI / EN / AR)
+$i4m_blog_cta_defaults = array(
+	'fi' => 'Katso blogi',
+	'en' => 'Read our blog',
+	'ar' => 'تصفح المدونة',
+);
+$i4m_blog_cta_text = isset( $i4m_blog_cta_defaults[ $lang ] ) ? $i4m_blog_cta_defaults[ $lang ] : $i4m_blog_cta_defaults['en'];
+if ( function_exists( 'pll__' ) ) {
+	$i4m_pll_blog_fi = pll__( $i4m_blog_cta_defaults['fi'] );
+	if ( 'fi' === $lang && ! empty( $i4m_pll_blog_fi ) ) {
+		$i4m_blog_cta_text = $i4m_pll_blog_fi;
+	} elseif ( ! empty( $i4m_pll_blog_fi ) && $i4m_pll_blog_fi !== $i4m_blog_cta_defaults['fi'] ) {
+		$i4m_blog_cta_text = $i4m_pll_blog_fi;
+	} else {
+		$i4m_pll_blog_lang = pll__( $i4m_blog_cta_text );
+		if ( ! empty( $i4m_pll_blog_lang ) ) {
+			$i4m_blog_cta_text = $i4m_pll_blog_lang;
+		}
+	}
+}
+
+$i4m_blog_url     = '';
+$i4m_blog_page_id = (int) get_option( 'page_for_posts' );
+if ( $i4m_blog_page_id <= 0 ) {
+	foreach ( array( 'yritys/blogi', 'blogi', 'blog' ) as $i4m_blog_path ) {
+		$i4m_found_blog = get_page_by_path( $i4m_blog_path );
+		if ( $i4m_found_blog instanceof WP_Post ) {
+			$i4m_blog_page_id = (int) $i4m_found_blog->ID;
+			break;
+		}
+	}
+}
+if ( $i4m_blog_page_id > 0 ) {
+	if ( function_exists( 'pll_get_post' ) ) {
+		$i4m_translated_blog_id = (int) pll_get_post( $i4m_blog_page_id, $lang );
+		if ( $i4m_translated_blog_id > 0 ) {
+			$i4m_blog_page_id = $i4m_translated_blog_id;
+		}
+	}
+	$i4m_blog_url = (string) get_permalink( $i4m_blog_page_id );
+}
+if ( '' === $i4m_blog_url ) {
+	if ( 'en' === $lang ) {
+		$i4m_blog_url = home_url( '/en/blog/' );
+	} elseif ( 'ar' === $lang ) {
+		$i4m_blog_url = home_url( '/ar/blog/' );
+	} else {
+		$i4m_blog_url = home_url( '/yritys/blogi/' );
+	}
+}
+
+// Helper for Polylang-aware footer link label + URL resolution (FI / EN / AR)
+$i4m_resolve_pll_label = function ( array $defaults ) use ( $lang ) {
+	$text = isset( $defaults[ $lang ] ) ? $defaults[ $lang ] : $defaults['en'];
+	if ( function_exists( 'pll__' ) ) {
+		$tr_fi = pll__( $defaults['fi'] );
+		if ( 'fi' === $lang && ! empty( $tr_fi ) ) {
+			return $tr_fi;
+		}
+		if ( ! empty( $tr_fi ) && $tr_fi !== $defaults['fi'] ) {
+			return $tr_fi;
+		}
+		$tr_lang = pll__( $text );
+		if ( ! empty( $tr_lang ) ) {
+			return $tr_lang;
+		}
+	}
+	return $text;
+};
+
+$i4m_resolve_pll_page_url = function ( array $paths, array $fallbacks ) use ( $lang ) {
+	$page_id = 0;
+	foreach ( $paths as $path ) {
+		$found = get_page_by_path( $path );
+		if ( $found instanceof WP_Post ) {
+			$page_id = (int) $found->ID;
+			break;
+		}
+	}
+	if ( $page_id > 0 ) {
+		if ( function_exists( 'pll_get_post' ) ) {
+			$translated_id = (int) pll_get_post( $page_id, $lang );
+			if ( $translated_id > 0 ) {
+				$page_id = $translated_id;
+			}
+		}
+		$permalink = (string) get_permalink( $page_id );
+		if ( '' !== $permalink ) {
+			return $permalink;
+		}
+	}
+	return isset( $fallbacks[ $lang ] ) ? $fallbacks[ $lang ] : $fallbacks['fi'];
+};
+
+$i4m_footer_links = array(
+	array(
+		'url'      => $i4m_resolve_pll_page_url(
+			array( 'yritys/asiakkaat', 'asiakkaat', 'company/customers', 'customers' ),
+			array(
+				'fi' => home_url( '/yritys/asiakkaat/' ),
+				'en' => home_url( '/en/company/customers/' ),
+				'ar' => home_url( '/ar/company/customers/' ),
+			)
+		),
+		'defaults' => array(
+			'fi' => 'Asiakkaat',
+			'en' => 'Customers',
+			'ar' => 'العملاء',
+		),
+	),
+	array(
+		'url'      => $i4m_resolve_pll_page_url(
+			array( 'yritys/kumppanuudet', 'kumppanuudet', 'company/partnerships', 'partnerships' ),
+			array(
+				'fi' => home_url( '/yritys/kumppanuudet/' ),
+				'en' => home_url( '/en/company/partnerships/' ),
+				'ar' => home_url( '/ar/company/partnerships/' ),
+			)
+		),
+		'defaults' => array(
+			'fi' => 'Kumppanuudet',
+			'en' => 'Partnerships',
+			'ar' => 'الشراكات',
+		),
+	),
+	array(
+		'url'      => $i4m_blog_url,
+		'defaults' => array(
+			'fi' => 'Blogi',
+			'en' => 'Blog',
+			'ar' => 'المدونة',
+		),
+	),
+);
+
+// Load TK Mega Menu items (same menu location as default theme) for the left-rail drawer as well
+$i4m_tk_parents  = array();
+$i4m_tk_children = array();
+$i4m_nav_locs    = get_nav_menu_locations();
+if ( ! empty( $i4m_nav_locs['tk_mega'] ) ) {
+	$i4m_tk_items = wp_get_nav_menu_items( $i4m_nav_locs['tk_mega'], array( 'update_post_term_cache' => false ) );
+	if ( ! empty( $i4m_tk_items ) && is_array( $i4m_tk_items ) ) {
+		usort(
+			$i4m_tk_items,
+			function ( $a, $b ) {
+				return (int) $a->menu_order <=> (int) $b->menu_order;
+			}
+		);
+		foreach ( $i4m_tk_items as $i4m_item ) {
+			if ( 0 === (int) $i4m_item->menu_item_parent ) {
+				$i4m_tk_parents[ $i4m_item->ID ] = $i4m_item;
+			} else {
+				$i4m_tk_children[ $i4m_item->menu_item_parent ][] = $i4m_item;
+			}
+		}
+	}
+}
 ?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?> class="i4m-html" data-i4m-lang="<?php echo esc_attr( $lang ); ?>">
@@ -32,22 +392,20 @@ $ver        = '1.0.0';
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-	<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+	<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 	<?php wp_head(); ?>
+	<link href="https://vjs.zencdn.net/8.23.3/video-js.css" rel="stylesheet" />
 	<link rel="stylesheet" href="<?php echo esc_url( $theme_uri . '/assets/css/media-layout.css?ver=' . $ver ); ?>" />
 </head>
 <body <?php body_class( 'i4m-media-page' ); ?>>
 <?php if ( function_exists( 'wp_body_open' ) ) { wp_body_open(); } ?>
 
-<!-- FIXED LEFT VERTICAL RAIL (Monogram • Hairline • Menu • Hairline • Language) -->
+<!-- FIXED LEFT VERTICAL RAIL (Customizer Logo • Hairline • Menu • Hairline • Language) -->
 <aside class="i4m-left-rail" id="i4m-left-rail" aria-label="Sivunavigaatio">
-	<a href="#i4m-hero" class="i4m-rail-logo" aria-label="i4ware Software">
-		<!-- Crisp Geometric Monogram inside Circular Ring -->
-		<svg viewBox="0 0 36 36" width="22" height="22" fill="currentColor" aria-hidden="true">
-			<path d="M8 25 L14 11 L18.2 11 L12.2 25 Z"/>
-			<path d="M16 25 L22 11 L26.2 11 L20.2 25 Z"/>
-			<path d="M24 25 L26.6 18.8 L30 25 Z"/>
-		</svg>
+	<a href="<?php echo esc_url( $home_url ); ?>" class="i4m-rail-logo" aria-label="<?php echo esc_attr( $i4m_site_name ); ?>">
+		<img src="<?php echo esc_url( $i4m_custom_logo_url ); ?>"
+			alt="<?php echo esc_attr( $i4m_site_name ); ?>"
+			class="i4m-rail-logo-img" />
 	</a>
 
 	<div class="i4m-rail-line" aria-hidden="true"></div>
@@ -60,10 +418,23 @@ $ver        = '1.0.0';
 
 	<div class="i4m-rail-line" aria-hidden="true"></div>
 
-	<button type="button" class="i4m-rail-lang-btn i4m-lang-toggle-trigger"
-		data-fi="In English" data-en="Suomeksi">
-		<?php echo ( 'en' === $lang ) ? 'Suomeksi' : 'In English'; ?>
-	</button>
+	<nav class="i4m-rail-lang-nav" aria-label="Language switcher">
+		<a href="<?php echo esc_url( $i4m_lang_items['en']['url'] ); ?>"
+			class="i4m-rail-lang-btn<?php echo $i4m_lang_items['en']['active'] ? ' is-active' : ''; ?>"
+			data-lang-code="en"
+			hreflang="en"
+			<?php echo $i4m_lang_items['en']['active'] ? 'aria-current="page"' : ''; ?>>In English</a>
+		<a href="<?php echo esc_url( $i4m_lang_items['ar']['url'] ); ?>"
+			class="i4m-rail-lang-btn<?php echo $i4m_lang_items['ar']['active'] ? ' is-active' : ''; ?>"
+			data-lang-code="ar"
+			hreflang="ar"
+			<?php echo $i4m_lang_items['ar']['active'] ? 'aria-current="page"' : ''; ?>>In Arabic</a>
+		<a href="<?php echo esc_url( $i4m_lang_items['fi']['url'] ); ?>"
+			class="i4m-rail-lang-btn<?php echo $i4m_lang_items['fi']['active'] ? ' is-active' : ''; ?>"
+			data-lang-code="fi"
+			hreflang="fi"
+			<?php echo $i4m_lang_items['fi']['active'] ? 'aria-current="page"' : ''; ?>>In Finnish</a>
+	</nav>
 </aside>
 
 <!-- FLOATING TOP-RIGHT CYAN CTA (Visible on light canvas, adapts smoothly) -->
@@ -75,21 +446,46 @@ $ver        = '1.0.0';
 <!-- FULL-SCREEN EDITORIAL NAVIGATION DRAWER -->
 <div class="i4m-drawer-overlay" id="i4m-drawer-overlay" aria-hidden="true" role="dialog" aria-label="Päävalikko">
 	<button type="button" class="i4m-drawer-close" id="i4m-drawer-close" aria-label="Sulje valikko">&times;</button>
-	<ul class="i4m-drawer-links">
-		<li><a href="#i4m-services" data-fi="Palvelut" data-en="Services">Palvelut</a></li>
-		<li><a href="#i4m-vision" data-fi="Yritys" data-en="Company">Yritys</a></li>
-		<li><a href="#i4m-works" data-fi="Työt" data-en="Works">Työt</a></li>
-		<li><a href="<?php echo esc_url( $home_url . 'tuotteet/' ); ?>" data-fi="Tuotteet" data-en="Products">Tuotteet</a></li>
-		<li><a href="<?php echo esc_url( $home_url . 'yritys/kumppanuudet/' ); ?>" data-fi="Kumppanuudet" data-en="Partnerships">Kumppanuudet</a></li>
-		<li><a href="<?php echo esc_url( $home_url . 'yritys/asiakkaat/' ); ?>" data-fi="Asiakkaat" data-en="Customers">Asiakkaat</a></li>
-		<li><a href="<?php echo esc_url( $home_url . 'yritys/blogi/' ); ?>" data-fi="Blogi" data-en="Blog">Blogi</a></li>
-		<li><a href="#i4m-footer" data-fi="Yhteys" data-en="Contact">Yhteys</a></li>
-	</ul>
+	<?php if ( ! empty( $i4m_tk_parents ) ) : ?>
+		<div class="i4m-drawer-mega-grid">
+			<?php foreach ( $i4m_tk_parents as $i4m_pid => $i4m_parent ) : ?>
+				<section class="i4m-drawer-col">
+					<h3><?php echo esc_html( $i4m_parent->title ); ?></h3>
+					<?php if ( ! empty( $i4m_tk_children[ $i4m_pid ] ) ) : ?>
+						<ul>
+							<?php foreach ( $i4m_tk_children[ $i4m_pid ] as $i4m_child ) : ?>
+								<?php
+								$i4m_title  = $i4m_child->title ? $i4m_child->title : $i4m_child->post_title;
+								$i4m_url    = $i4m_child->url ? $i4m_child->url : '#';
+								$i4m_target = $i4m_child->target ? ' target="' . esc_attr( $i4m_child->target ) . '" rel="noopener"' : '';
+								?>
+								<li><a href="<?php echo esc_url( $i4m_url ); ?>"<?php echo $i4m_target; ?>><?php echo esc_html( $i4m_title ); ?></a></li>
+							<?php endforeach; ?>
+						</ul>
+					<?php elseif ( ! empty( $i4m_parent->url ) ) : ?>
+						<ul>
+							<li><a href="<?php echo esc_url( $i4m_parent->url ); ?>"><?php echo esc_html( $i4m_parent->title ); ?></a></li>
+						</ul>
+					<?php endif; ?>
+				</section>
+			<?php endforeach; ?>
+		</div>
+	<?php else : ?>
+		<ul class="i4m-drawer-links">
+			<li><a href="#i4m-services" data-fi="Palvelut" data-en="Services">Palvelut</a></li>
+			<li><a href="#i4m-vision" data-fi="Yritys" data-en="Company">Yritys</a></li>
+			<li><a href="#i4m-works" data-fi="Työt" data-en="Works">Työt</a></li>
+			<li><a href="<?php echo esc_url( $home_url . 'tuotteet/' ); ?>" data-fi="Tuotteet" data-en="Products">Tuotteet</a></li>
+			<li><a href="<?php echo esc_url( $home_url . 'yritys/kumppanuudet/' ); ?>" data-fi="Kumppanuudet" data-en="Partnerships">Kumppanuudet</a></li>
+			<li><a href="<?php echo esc_url( $home_url . 'yritys/asiakkaat/' ); ?>" data-fi="Asiakkaat" data-en="Customers">Asiakkaat</a></li>
+			<li><a href="<?php echo esc_url( $home_url . 'yritys/blogi/' ); ?>" data-fi="Blogi" data-en="Blog">Blogi</a></li>
+			<li><a href="#i4m-footer" data-fi="Yhteys" data-en="Contact">Yhteys</a></li>
+		</ul>
+	<?php endif; ?>
 	<div class="i4m-drawer-meta">
 		<span><strong>i4ware Software</strong> &bull; Y-tunnus 2739594-6</span>
 		<a href="mailto:info@i4ware.fi">info@i4ware.fi</a>
 		<a href="tel:+358408200691">+358 40 820 0691</a>
-		<span>Kasarmikatu 15, 13100 Hämeenlinna</span>
 	</div>
 </div>
 
@@ -102,35 +498,78 @@ $ver        = '1.0.0';
 		<div class="i4m-container">
 			<header class="i4m-topbar">
 				<a href="<?php echo esc_url( $home_url ); ?>" class="i4m-wordmark">
-					<span>i4ware</span><strong>media</strong>
+					<?php echo esc_html( $i4m_site_name ); ?>
 				</a>
-				<nav aria-label="Ylävalikko">
-					<ul class="i4m-topnav">
-						<li><a href="#i4m-services" data-fi="palvelut" data-en="services">palvelut</a></li>
-						<li><a href="#i4m-vision" data-fi="yritys" data-en="company">yritys</a></li>
-						<li><a href="#i4m-works" data-fi="työt" data-en="works">työt</a></li>
-						<li><a href="<?php echo esc_url( $home_url . 'tuotteet/' ); ?>" data-fi="tuotteet" data-en="products">tuotteet</a></li>
-						<li><a href="<?php echo esc_url( $home_url . 'yritys/blogi/' ); ?>" data-fi="blogi" data-en="blog">blogi</a></li>
-						<li><a href="#i4m-footer" data-fi="yhteys" data-en="contact">yhteys</a></li>
-					</ul>
-				</nav>
+				<div class="i4m-topbar-menu">
+					<?php
+					if ( function_exists( 'tk_render_mega_menu' ) ) {
+						tk_render_mega_menu();
+					}
+					?>
+					<nav class="i4m-lang-switcher" aria-label="Kielivalikko">
+						<?php foreach ( $i4m_lang_items as $i4m_lang_item ) : ?>
+							<a href="<?php echo esc_url( $i4m_lang_item['url'] ); ?>"
+								class="i4m-lang-link<?php echo $i4m_lang_item['active'] ? ' is-active' : ''; ?>"
+								data-lang-code="<?php echo esc_attr( $i4m_lang_item['code'] ); ?>"
+								hreflang="<?php echo esc_attr( $i4m_lang_item['code'] ); ?>"
+								title="<?php echo esc_attr( $i4m_lang_item['title'] ); ?>"
+								<?php echo $i4m_lang_item['active'] ? 'aria-current="page"' : ''; ?>>
+								<?php echo esc_html( $i4m_lang_item['label'] ); ?>
+							</a>
+						<?php endforeach; ?>
+					</nav>
+				</div>
 			</header>
 
-			<div class="i4m-hero-body">
-				<h1 class="i4m-hero-title" data-fi="Digital way to vision" data-en="Digital way to vision">Digital way to vision</h1>
-				<p class="i4m-hero-lead"
-					data-fi="Me rakennamme yritykselle vision mukaisen digitaalisen palvelu- ja asiakaskokemuksen. Uudistamme digitaalista liiketoimintaa tekoälyllä, Atlassian-tuotteilla ja räätälöidyillä ohjelmistoilla. i4ware Software on innovatiivinen kumppani, joka perehtyy yritysten liiketoimintaan ja tekee niihin soveltuvia tulevaisuuden ratkaisuja."
-					data-en="We build digital service and customer experiences aligned with your vision. We renew digital business with AI solutions, Atlassian Marketplace products, and custom software engineering. i4ware Software is an innovative partner dedicated to understanding your business and crafting future-ready digital solutions.">
-					Me rakennamme yritykselle vision mukaisen digitaalisen palvelu- ja asiakaskokemuksen. Uudistamme digitaalista liiketoimintaa tekoälyllä, Atlassian-tuotteilla ja räätälöidyillä ohjelmistoilla. i4ware Software on innovatiivinen kumppani, joka perehtyy yritysten liiketoimintaan ja tekee niihin soveltuvia tulevaisuuden ratkaisuja.
-				</p>
+			<div class="i4m-hero-body"<?php echo ( 'ar' === $lang ) ? ' dir="rtl"' : ''; ?>>
+				<div class="i4m-ai-note ai-content-note"<?php echo ( 'ar' === $lang ) ? ' dir="rtl"' : ''; ?>
+					data-fi="<?php echo esc_attr( $i4m_ai_defaults['fi'] ); ?>"
+					data-en="<?php echo esc_attr( $i4m_ai_defaults['en'] ); ?>"
+					data-ar="<?php echo esc_attr( $i4m_ai_defaults['ar'] ); ?>">
+					<?php echo esc_html( $i4m_ai_note_text ); ?>
+				</div>
+
+				<h1 class="i4m-hero-title"><?php echo esc_html( $i4m_tagline ); ?></h1>
+
+				<?php if ( $i4m_has_wp_post && ! is_front_page() && '' !== $i4m_page_title && 0 !== strcasecmp( $i4m_page_title, $i4m_tagline ) ) : ?>
+					<h2 class="i4m-hero-page-title"><?php echo esc_html( $i4m_page_title ); ?></h2>
+				<?php endif; ?>
+
+				<?php if ( '' !== $i4m_page_content ) : ?>
+					<div class="i4m-hero-content entry-content">
+						<?php echo $i4m_page_content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<?php if ( ! empty( $i4m_child_pages ) ) : ?>
+							<ul class="child-pages">
+								<?php foreach ( $i4m_child_pages as $i4m_child_page ) : ?>
+									<li>
+										<a href="<?php echo esc_url( get_permalink( $i4m_child_page->ID ) ); ?>">
+											<?php echo esc_html( $i4m_child_page->post_title ); ?>
+										</a>
+									</li>
+								<?php endforeach; ?>
+							</ul>
+						<?php endif; ?>
+					</div>
+				<?php else : ?>
+					<p class="i4m-hero-lead"
+						data-fi="<?php echo esc_attr( $i4m_fallback_leads['fi'] ); ?>"
+						data-en="<?php echo esc_attr( $i4m_fallback_leads['en'] ); ?>"
+						data-ar="<?php echo esc_attr( $i4m_fallback_leads['ar'] ); ?>">
+						<?php echo esc_html( $i4m_fallback_lead ); ?>
+					</p>
+				<?php endif; ?>
 			</div>
 
 			<div class="i4m-hero-bottom">
-				<div class="i4m-hero-action">
-					<a href="#i4m-vision" class="i4m-arrow-link">
-						<span data-fi="Miten teemme sen?" data-en="How do we do it?">Miten teemme sen?</span>
+				<div class="i4m-hero-action"<?php echo ( 'ar' === $lang ) ? ' dir="rtl"' : ''; ?>>
+					<a href="<?php echo esc_url( $i4m_blog_url ); ?>" class="i4m-arrow-link">
+						<span data-fi="<?php echo esc_attr( $i4m_blog_cta_defaults['fi'] ); ?>"
+							data-en="<?php echo esc_attr( $i4m_blog_cta_defaults['en'] ); ?>"
+							data-ar="<?php echo esc_attr( $i4m_blog_cta_defaults['ar'] ); ?>">
+							<?php echo esc_html( $i4m_blog_cta_text ); ?>
+						</span>
 						<span class="i4m-long-arrow" aria-hidden="true">
-							<svg width="46" height="12" viewBox="0 0 46 12" fill="none" stroke="currentColor" stroke-width="1.2">
+							<svg width="46" height="12" viewBox="0 0 46 12" fill="none" stroke="currentColor" stroke-width="1.2"<?php echo ( 'ar' === $lang ) ? ' style="transform: scaleX(-1);"' : ''; ?>>
 								<line x1="0" y1="6" x2="44" y2="6" />
 								<polyline points="39,1.5 44.5,6 39,10.5" />
 							</svg>
@@ -139,8 +578,8 @@ $ver        = '1.0.0';
 				</div>
 
 				<div class="i4m-hero-bleed-media">
-					<img src="<?php echo esc_url( $media_uri . '/hero-architecture-bw.jpg' ); ?>"
-						alt="Minimalist monochrome architectural geometry" loading="eager" />
+					<img src="<?php echo esc_url( $i4m_hero_img_url ); ?>"
+						alt="<?php echo esc_attr( $i4m_hero_img_alt ); ?>" loading="eager" />
 				</div>
 			</div>
 		</div>
@@ -152,15 +591,28 @@ $ver        = '1.0.0';
 	<section class="i4m-editorial-section" id="i4m-vision">
 		<!-- Top-left Ice-Slate Band overlapping beneath B&W Hero Media -->
 		<div class="i4m-ice-band-wrap">
-			<div class="i4m-ice-block">
-				<h2 data-fi="Viemme digitaalisen liiketoimintasi uusille kierroksille."
-					data-en="Taking your digital business to the next level.">
-					Viemme digitaalisen liiketoimintasi uusille kierroksille.
+			<div class="i4m-ice-block"<?php echo ( 'ar' === $lang ) ? ' dir="rtl"' : ''; ?>>
+				<h2 data-fi="<?php echo esc_attr( $i4m_custom_hero_titles['fi'] ); ?>"
+					data-en="<?php echo esc_attr( $i4m_custom_hero_titles['en'] ); ?>"
+					data-ar="<?php echo esc_attr( $i4m_custom_hero_titles['ar'] ); ?>">
+					<?php echo esc_html( $i4m_ice_hero_title ); ?>
 				</h2>
-				<p data-fi="Yhdistämme insinööriosaamisen, modernin käyttöliittymäsuunnittelun ja tuottavan tekoälyn yhdeksi saumattomaksi kokonaisuudeksi."
-					data-en="We unite software architecture, Nordic minimalist design, and generative AI into seamless digital products that scale.">
-					Yhdistämme insinööriosaamisen, modernin käyttöliittymäsuunnittelun ja tuottavan tekoälyn yhdeksi saumattomaksi kokonaisuudeksi.
+				<p data-fi="<?php echo esc_attr( $i4m_custom_hero_texts['fi'] ); ?>"
+					data-en="<?php echo esc_attr( $i4m_custom_hero_texts['en'] ); ?>"
+					data-ar="<?php echo esc_attr( $i4m_custom_hero_texts['ar'] ); ?>">
+					<?php echo nl2br( esc_html( $i4m_ice_hero_text ) ); ?>
 				</p>
+				<a href="<?php echo esc_url( $i4m_ice_hero_btn_url ); ?>"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="i4m-ice-btn">
+					<span data-fi="<?php echo esc_attr( $i4m_custom_hero_btn_texts['fi'] ); ?>"
+						data-en="<?php echo esc_attr( $i4m_custom_hero_btn_texts['en'] ); ?>"
+						data-ar="<?php echo esc_attr( $i4m_custom_hero_btn_texts['ar'] ); ?>">
+						<?php echo esc_html( $i4m_ice_hero_btn_text ); ?>
+					</span>
+					<span aria-hidden="true"><?php echo ( 'ar' === $lang ) ? '&larr;' : '&rarr;'; ?></span>
+				</a>
 			</div>
 			<div></div>
 		</div>
@@ -169,8 +621,8 @@ $ver        = '1.0.0';
 		<div class="i4m-container">
 			<div class="i4m-vision-stage">
 				<div class="i4m-swirl-art">
-					<img src="<?php echo esc_url( $media_uri . '/editorial-swirl-3d.jpg' ); ?>"
-						alt="Sculptural 3D abstract swirl" loading="lazy" />
+					<img src="<?php echo esc_url( $i4m_editorial_img_url ); ?>"
+						alt="<?php echo esc_attr( $i4m_editorial_img_alt ); ?>" loading="lazy" />
 				</div>
 
 				<div class="i4m-stone-card" id="i4m-stone-card" role="button" tabindex="0" aria-expanded="false">
@@ -230,7 +682,10 @@ $ver        = '1.0.0';
 			<div class="i4m-works-grid">
 				<!-- Case 1 -->
 				<a href="https://marketplace.atlassian.com/apps/3844312374/timesheet-for-jira-for-railroad" target="_blank" rel="noopener noreferrer" class="i4m-work-card">
-					<div class="i4m-work-visual bg-obsidian">
+					<div class="i4m-work-visual bg-obsidian<?php echo ! empty( $i4m_work_images[1]['url'] ) ? ' has-custom-img' : ''; ?>">
+						<?php if ( ! empty( $i4m_work_images[1]['url'] ) ) : ?>
+							<img src="<?php echo esc_url( $i4m_work_images[1]['url'] ); ?>" alt="<?php echo esc_attr( $i4m_work_images[1]['alt'] ?: 'Timesheet for Jira' ); ?>" class="i4m-work-bg-img" loading="lazy" />
+						<?php endif; ?>
 						<span class="i4m-work-tag">ATLASSIAN MARKETPLACE</span>
 						<span class="i4m-work-visual-title">Timesheet for Jira<br/>Railroad · Healthcare · Cities</span>
 					</div>
@@ -245,7 +700,10 @@ $ver        = '1.0.0';
 
 				<!-- Case 2 -->
 				<a href="<?php echo esc_url( $home_url . 'tuotteet/i4ware-ai-assistant-reaaliaikainen-chat/' ); ?>" class="i4m-work-card">
-					<div class="i4m-work-visual bg-ice">
+					<div class="i4m-work-visual bg-ice<?php echo ! empty( $i4m_work_images[2]['url'] ) ? ' has-custom-img' : ''; ?>">
+						<?php if ( ! empty( $i4m_work_images[2]['url'] ) ) : ?>
+							<img src="<?php echo esc_url( $i4m_work_images[2]['url'] ); ?>" alt="<?php echo esc_attr( $i4m_work_images[2]['alt'] ?: 'i4ware AI Avatar' ); ?>" class="i4m-work-bg-img" loading="lazy" />
+						<?php endif; ?>
 						<span class="i4m-work-tag" data-fi="TEKOÄLY &amp; AVATAR" data-en="AI &amp; VOICE AVATAR">TEKOÄLY &amp; AVATAR</span>
 						<span class="i4m-work-visual-title">i4ware AI Avatar<br/>OpenAI · Gemini · Fish Audio</span>
 					</div>
@@ -260,7 +718,10 @@ $ver        = '1.0.0';
 
 				<!-- Case 3 -->
 				<a href="<?php echo esc_url( $home_url . 'tuotteet/i4ware-sdk/' ); ?>" class="i4m-work-card">
-					<div class="i4m-work-visual bg-stone">
+					<div class="i4m-work-visual bg-stone<?php echo ! empty( $i4m_work_images[3]['url'] ) ? ' has-custom-img' : ''; ?>">
+						<?php if ( ! empty( $i4m_work_images[3]['url'] ) ) : ?>
+							<img src="<?php echo esc_url( $i4m_work_images[3]['url'] ); ?>" alt="<?php echo esc_attr( $i4m_work_images[3]['alt'] ?: 'i4ware SDK' ); ?>" class="i4m-work-bg-img" loading="lazy" />
+						<?php endif; ?>
 						<span class="i4m-work-tag">LOW-CODE &amp; SAAS</span>
 						<span class="i4m-work-visual-title">i4ware SDK &amp;<br/>Laskutuspilvi</span>
 					</div>
@@ -275,7 +736,10 @@ $ver        = '1.0.0';
 
 				<!-- Case 4 -->
 				<a href="<?php echo esc_url( $home_url . 'palvelut/web-hotellipalvelu-wordpress-ja-open-source-php-sovellusten-hostaus/' ); ?>" class="i4m-work-card">
-					<div class="i4m-work-visual bg-cyan-deep">
+					<div class="i4m-work-visual bg-cyan-deep<?php echo ! empty( $i4m_work_images[4]['url'] ) ? ' has-custom-img' : ''; ?>">
+						<?php if ( ! empty( $i4m_work_images[4]['url'] ) ) : ?>
+							<img src="<?php echo esc_url( $i4m_work_images[4]['url'] ); ?>" alt="<?php echo esc_attr( $i4m_work_images[4]['alt'] ?: 'Web Hosting & WordPress Studio' ); ?>" class="i4m-work-bg-img" loading="lazy" />
+						<?php endif; ?>
 						<span class="i4m-work-tag">INFRASTRUCTURE &amp; WP</span>
 						<span class="i4m-work-visual-title">Leaseweb Hosting &amp;<br/>WordPress Studio</span>
 					</div>
@@ -290,7 +754,10 @@ $ver        = '1.0.0';
 
 				<!-- Case 5 -->
 				<a href="<?php echo esc_url( $home_url . 'pelit/' ); ?>" class="i4m-work-card">
-					<div class="i4m-work-visual bg-violet-noir">
+					<div class="i4m-work-visual bg-violet-noir<?php echo ! empty( $i4m_work_images[5]['url'] ) ? ' has-custom-img' : ''; ?>">
+						<?php if ( ! empty( $i4m_work_images[5]['url'] ) ) : ?>
+							<img src="<?php echo esc_url( $i4m_work_images[5]['url'] ); ?>" alt="<?php echo esc_attr( $i4m_work_images[5]['alt'] ?: 'Game Development & Gamification' ); ?>" class="i4m-work-bg-img" loading="lazy" />
+						<?php endif; ?>
 						<span class="i4m-work-tag" data-fi="PELIT &amp; PELILLISTÄMINEN" data-en="GAMES &amp; GAMIFICATION">PELIT &amp; PELILLISTÄMINEN</span>
 						<span class="i4m-work-visual-title">Interactive Games &amp;<br/>Brand Experiences</span>
 					</div>
@@ -305,7 +772,10 @@ $ver        = '1.0.0';
 
 				<!-- Case 6 -->
 				<a href="<?php echo esc_url( $home_url . '#paypal-advertising' ); ?>" class="i4m-work-card">
-					<div class="i4m-work-visual bg-slate">
+					<div class="i4m-work-visual bg-slate<?php echo ! empty( $i4m_work_images[6]['url'] ) ? ' has-custom-img' : ''; ?>">
+						<?php if ( ! empty( $i4m_work_images[6]['url'] ) ) : ?>
+							<img src="<?php echo esc_url( $i4m_work_images[6]['url'] ); ?>" alt="<?php echo esc_attr( $i4m_work_images[6]['alt'] ?: 'Ad Spaces & Support Payments' ); ?>" class="i4m-work-bg-img" loading="lazy" />
+						<?php endif; ?>
 						<span class="i4m-work-tag" data-fi="KUMPPANUUS &amp; MAKSUT" data-en="PARTNERSHIPS &amp; PAYMENTS">KUMPPANUUS &amp; MAKSUT</span>
 						<span class="i4m-work-visual-title">Stripe · Google Pay ·<br/>PayPal Checkout</span>
 					</div>
@@ -439,28 +909,21 @@ $ver        = '1.0.0';
 
 			<div class="i4m-footer-grid">
 				<div>
-					<ul class="i4m-footer-nav">
-						<li><a href="#i4m-services" data-fi="Palvelut" data-en="Services">Palvelut</a></li>
-						<li><a href="#i4m-vision" data-fi="Yritys" data-en="Company">Yritys</a></li>
-						<li><a href="#i4m-works" data-fi="Työt" data-en="Works">Työt</a></li>
-						<li><a href="<?php echo esc_url( $home_url . 'tuotteet/' ); ?>" data-fi="Tuotteet" data-en="Products">Tuotteet</a></li>
-						<li><a href="<?php echo esc_url( $home_url . 'yritys/kumppanuudet/' ); ?>" data-fi="Kumppanuudet" data-en="Partnerships">Kumppanuudet</a></li>
-						<li><a href="<?php echo esc_url( $home_url . 'yritys/asiakkaat/' ); ?>" data-fi="Asiakkaat" data-en="Customers">Asiakkaat</a></li>
-						<li><a href="<?php echo esc_url( $home_url . 'yritys/blogi/' ); ?>" data-fi="Blogi" data-en="Blog">Blogi</a></li>
-						<li><a href="<?php echo esc_url( $home_url . 'yritys/yhteystiedot-ja-tiimi/' ); ?>" data-fi="Yhteys" data-en="Contact">Yhteys</a></li>
-						<li>
-							<button type="button" class="i4m-lang-toggle-trigger" data-fi="In English" data-en="Suomeksi">
-								<?php echo ( 'en' === $lang ) ? 'Suomeksi' : 'In English'; ?>
-							</button>
-						</li>
+					<ul class="i4m-footer-nav"<?php echo ( 'ar' === $lang ) ? ' dir="rtl"' : ''; ?>>
+						<?php foreach ( $i4m_footer_links as $i4m_fl ) : ?>
+							<li>
+								<a href="<?php echo esc_url( $i4m_fl['url'] ); ?>"
+									data-fi="<?php echo esc_attr( $i4m_fl['defaults']['fi'] ); ?>"
+									data-en="<?php echo esc_attr( $i4m_fl['defaults']['en'] ); ?>"
+									data-ar="<?php echo esc_attr( $i4m_fl['defaults']['ar'] ); ?>">
+									<?php echo esc_html( $i4m_resolve_pll_label( $i4m_fl['defaults'] ) ); ?>
+								</a>
+							</li>
+						<?php endforeach; ?>
 					</ul>
 				</div>
 
 				<div class="i4m-footer-locations">
-					<div class="i4m-location-item">
-						<h4>Hämeenlinna</h4>
-						<p>Kasarmikatu 15<br/>13100 Hämeenlinna</p>
-					</div>
 					<div class="i4m-location-item">
 						<h4>Tampere</h4>
 						<p>i4ware Software<br/>Y-tunnus 2739594-6</p>
@@ -470,16 +933,8 @@ $ver        = '1.0.0';
 						<p><a href="mailto:info@i4ware.fi">info@i4ware.fi</a><br/><a href="tel:+358408200691">+358 40 820 0691</a></p>
 					</div>
 					<div class="i4m-location-item">
-						<h4>Amsterdam</h4>
-						<p>Leaseweb Data Center<br/><span data-fi="Alankomaat (Web-hotelli)" data-en="Netherlands (Web Hosting)">Alankomaat (Web-hotelli)</span></p>
-					</div>
-					<div class="i4m-location-item">
 						<h4>Atlassian Marketplace</h4>
 						<p><a href="https://marketplace.atlassian.com/search?query=i4ware" target="_blank" rel="noopener noreferrer">Railroad · Healthcare · Cities</a></p>
-					</div>
-					<div class="i4m-location-item">
-						<h4 data-fi="Maksut &amp; Tuki" data-en="Payments &amp; Support">Maksut &amp; Tuki</h4>
-						<p><a href="<?php echo esc_url( $home_url . '#paypal-advertising' ); ?>">Stripe · Google Pay · PayPal</a></p>
 					</div>
 				</div>
 			</div>

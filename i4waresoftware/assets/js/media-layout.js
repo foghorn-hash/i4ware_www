@@ -102,16 +102,20 @@
 			});
 		});
 
-		// 5. Instant FI <-> EN Bilingual Switcher (for both Left Rail vertical toggle & Footer toggle)
+		// 5. Language Switcher (supports FI / EN / AR from server + Left Rail / Footer quick toggle)
 		var currentLang = document.documentElement.getAttribute('data-i4m-lang') || 'fi';
 
 		function applyLanguage(lang) {
-			currentLang = (lang === 'en') ? 'en' : 'fi';
+			if (lang !== 'en' && lang !== 'ar') {
+				lang = 'fi';
+			}
+			currentLang = lang;
 			document.documentElement.setAttribute('data-i4m-lang', currentLang);
 			document.documentElement.lang = currentLang;
 
+			var textAttr = (currentLang === 'fi') ? 'data-fi' : 'data-en';
 			document.querySelectorAll('[data-fi][data-en]').forEach(function (el) {
-				var text = el.getAttribute('data-' + currentLang);
+				var text = el.getAttribute('data-' + currentLang) || el.getAttribute(textAttr);
 				if (text !== null) {
 					el.textContent = text;
 				}
@@ -129,17 +133,19 @@
 			});
 		});
 
-		try {
-			var stored = sessionStorage.getItem('i4m_media_lang');
-			if (currentLang === 'en') {
-				applyLanguage('en');
-			} else if (stored && (stored === 'fi' || stored === 'en') && stored !== currentLang) {
-				applyLanguage(stored);
-			}
-		} catch (e) {
-			if (currentLang === 'en') {
-				applyLanguage('en');
-			}
+		document.querySelectorAll('.i4m-lang-link, .i4m-rail-lang-btn').forEach(function (link) {
+			link.addEventListener('click', function () {
+				var code = link.getAttribute('data-lang-code');
+				if (code) {
+					try {
+						sessionStorage.setItem('i4m_media_lang', code);
+					} catch (e) { }
+				}
+			});
+		});
+
+		if (currentLang === 'en' || currentLang === 'ar') {
+			applyLanguage(currentLang);
 		}
 	}
 

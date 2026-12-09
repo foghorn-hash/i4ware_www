@@ -1453,7 +1453,151 @@ if (!function_exists('i4ware_render_paypal_modal_system')) {
                 box-shadow: 0 6px 20px rgba(66, 133, 244, 0.3);
                 transform: translateY(-1px);
             }
+
+            /* Responsive side-by-side PayPal / Ad order buttons */
+            .i4ware-paypal-donate-container,
+            .i4ware-paypal-subscribe-container,
+            .i4ware-paypal-button-container {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                margin: 8px 6px;
+                vertical-align: middle;
+            }
+            .i4ware-paypal-btn-grid {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: center;
+                gap: 14px;
+                margin: 24px auto;
+                width: 100%;
+                text-align: center;
+            }
+            .i4ware-paypal-btn-grid > .i4ware-paypal-donate-container,
+            .i4ware-paypal-btn-grid > .i4ware-paypal-subscribe-container,
+            .i4ware-paypal-btn-grid > .i4ware-paypal-button-container {
+                margin: 0 !important;
+                display: inline-flex !important;
+            }
+            .i4ware-paypal-btn-grid .i4ware-paypal-trigger-btn,
+            .i4ware-paypal-btn-grid button {
+                white-space: nowrap;
+            }
+            @media (max-width: 640px) {
+                .i4ware-paypal-btn-grid {
+                    gap: 10px;
+                }
+                .i4ware-paypal-btn-grid > .i4ware-paypal-donate-container,
+                .i4ware-paypal-btn-grid > .i4ware-paypal-subscribe-container,
+                .i4ware-paypal-btn-grid > .i4ware-paypal-button-container,
+                .i4ware-paypal-btn-grid form,
+                .i4ware-paypal-btn-grid button {
+                    width: 100%;
+                }
+                .i4ware-paypal-btn-grid .i4ware-paypal-trigger-btn,
+                .i4ware-paypal-btn-grid button {
+                    white-space: normal;
+                }
+            }
         </style>
+
+        <!-- Group consecutive PayPal/Ad buttons into responsive side-by-side flex rows -->
+        <script type="text/javascript">
+            (function () {
+                var BTN_SEL = '.i4ware-paypal-donate-container, .i4ware-paypal-subscribe-container, .i4ware-paypal-button-container';
+
+                function unwrapSingleButtonHost(node) {
+                    if (!node || node.nodeType !== 1) return null;
+                    if (node.matches(BTN_SEL)) return node;
+                    if (node.matches('p, .wp-block-shortcode, .wp-block-paragraph')) {
+                        var inner = node.querySelectorAll(BTN_SEL);
+                        if (inner.length === 1) {
+                            var clone = node.cloneNode(true);
+                            clone.querySelectorAll(BTN_SEL + ', script, br').forEach(function (el) { el.remove(); });
+                            if ((clone.textContent || '').trim() === '') {
+                                return inner[0];
+                            }
+                        }
+                    }
+                    return null;
+                }
+
+                function isIgnorableBetween(node) {
+                    if (!node) return false;
+                    if (node.nodeType === 3) return (node.textContent || '').trim() === '';
+                    if (node.nodeType === 8) return true;
+                    if (node.nodeType === 1) {
+                        if (node.tagName === 'SCRIPT' || node.tagName === 'BR') return true;
+                        if (node.tagName === 'P' && (node.textContent || '').trim() === '' && !node.querySelector('img, button, iframe, svg')) {
+                            return true;
+                        }
+                    }
+                    return false;
+                }
+
+                function groupButtons() {
+                    var containers = Array.prototype.slice.call(document.querySelectorAll(BTN_SEL));
+                    var processed = new Set();
+
+                    containers.forEach(function (btn) {
+                        if (processed.has(btn) || btn.closest('.i4ware-paypal-btn-grid')) return;
+
+                        // Find direct host element in the flow (either the container itself or its empty <p>/.wp-block-shortcode wrapper)
+                        var host = btn;
+                        if (btn.parentElement && unwrapSingleButtonHost(btn.parentElement) === btn) {
+                            host = btn.parentElement;
+                        }
+
+                        var run = [{ host: host, btn: btn }];
+                        var junk = [];
+                        var cursor = host.nextSibling;
+
+                        while (cursor) {
+                            if (isIgnorableBetween(cursor)) {
+                                if (cursor.nodeType === 1 && cursor.tagName !== 'SCRIPT') {
+                                    junk.push(cursor);
+                                }
+                                cursor = cursor.nextSibling;
+                                continue;
+                            }
+                            var nextBtn = unwrapSingleButtonHost(cursor);
+                            if (nextBtn) {
+                                run.push({ host: cursor, btn: nextBtn });
+                                cursor = cursor.nextSibling;
+                                continue;
+                            }
+                            break;
+                        }
+
+                        if (run.length >= 2 && host.parentNode) {
+                            var grid = document.createElement('div');
+                            grid.className = 'i4ware-paypal-btn-grid';
+                            host.parentNode.insertBefore(grid, host);
+
+                            run.forEach(function (item) {
+                                processed.add(item.btn);
+                                grid.appendChild(item.btn);
+                                if (item.host !== item.btn && item.host.parentNode) {
+                                    item.host.parentNode.removeChild(item.host);
+                                }
+                            });
+                            junk.forEach(function (el) {
+                                if (el.parentNode && !grid.contains(el)) {
+                                    el.parentNode.removeChild(el);
+                                }
+                            });
+                        }
+                    });
+                }
+
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', groupButtons);
+                } else {
+                    groupButtons();
+                }
+            })();
+        </script>
 
         <!-- JavaScript for Multi-Step Checkout Modal -->
         <script type="text/javascript">
@@ -2252,7 +2396,7 @@ if (!function_exists('i4ware_paypal_subscribe_shortcode')) {
             $paypal_sdk_loaded = true;
         }
 
-        $output .= '<div class="i4ware-paypal-subscribe-container" style="margin: 25px 0; text-align: center;">';
+        $output .= '<div class="i4ware-paypal-subscribe-container">';
         $output .= '<button type="button" id="' . esc_attr($unique_btn_id) . '" onclick="i4wareOpenSmartSubModal(\'' . esc_js($plan_id) . '\', \'' . esc_js($item_name) . '\', \'' . esc_js($price) . '\', ' . (float) $raw_amount . ', \'' . esc_js($currency) . '\', \'' . esc_js($description) . '\', \'' . esc_js($payment_type) . '\')" style="background: #0070ba; color: #ffffff; border: none; padding: 12px 28px; font-size: 16px; font-weight: 700; border-radius: 50px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: all 0.3s ease; box-shadow: 0 4px 6px rgba(0, 112, 186, 0.2); outline: none;">';
         $output .= '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="vertical-align: middle;"><path d="M20.007 6.467a3.003 3.003 0 0 0-3.003-2.92h-6.223L8.03 16.784a.5.5 0 0 0 .49.584h2.528l1.458-9.055a.5.5 0 0 1 .494-.42h4.524a1.002 1.002 0 0 1 .983 1.201l-1.458 9.055a.5.5 0 0 1-.494.42H11.53l.42 2.61a.5.5 0 0 0 .493.42H16.03a3.003 3.003 0 0 0 2.977-2.58l1.458-9.056a3.003 3.003 0 0 0-.458-2.072zM6.973 17.368H3.97a.5.5 0 0 1-.49-.584l2.75-17.072A1.5 1.5 0 0 1 7.712-.584h6.223a4.004 4.004 0 0 1 3.97 3.513l.458 2.842a1 1 0 0 1-.983 1.158H12.86a2 2 0 0 0-1.977 1.68l-1.458 9.056a2.002 2.002 0 0 0 .494 1.705l-2.946-.042z"/></svg>';
         $output .= esc_html($button_text);
@@ -2327,7 +2471,7 @@ if (!function_exists('i4ware_paypal_donate_shortcode')) {
 
         $unique_id = 'paypal-ad-onetime-form-' . uniqid();
 
-        $output = '<div class="i4ware-paypal-donate-container" style="margin: 25px 0; text-align: center;">';
+        $output = '<div class="i4ware-paypal-donate-container">';
         $output .= '<form id="' . esc_attr($unique_id) . '" action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" style="display: inline-block;">';
         $output .= '<input type="hidden" name="cmd" value="_xclick" />';
         $output .= '<input type="hidden" name="business" value="' . esc_attr($email) . '" />';
@@ -2407,7 +2551,7 @@ if (!function_exists('i4ware_paypal_button_shortcode')) {
         if (!empty($a['url'])) {
             $url = esc_url($a['url']);
             $unique_id = 'paypal-btn-link-' . uniqid();
-            $output = '<div class="i4ware-paypal-button-container" style="margin: 25px 0; text-align: center;">';
+            $output = '<div class="i4ware-paypal-button-container">';
             $output .= '<button type="button" id="' . esc_attr($unique_id) . '" onclick="i4wareOpenBuyLinkModal(\'' . esc_js($url) . '\', \'' . esc_js($item_name) . '\', \'' . esc_js($formatted_price) . '\', ' . (float) $raw_amount . ', \'' . esc_js($currency) . '\', \'' . esc_js($description) . '\', \'' . esc_js($payment_type) . '\')" style="background: #0070ba; color: #ffffff; padding: 12px 28px; font-size: 16px; font-weight: 700; border-radius: 50px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: all 0.3s ease; box-shadow: 0 4px 6px rgba(0, 112, 186, 0.2); outline: none; border: none;">';
             $output .= '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="vertical-align: middle;"><path d="M20.007 6.467a3.003 3.003 0 0 0-3.003-2.92h-6.223L8.03 16.784a.5.5 0 0 0 .49.584h2.528l1.458-9.055a.5.5 0 0 1 .494-.42h4.524a1.002 1.002 0 0 1 .983 1.201l-1.458 9.055a.5.5 0 0 1-.494.42H11.53l.42 2.61a.5.5 0 0 0 .493.42H16.03a3.003 3.003 0 0 0 2.977-2.58l1.458-9.056a3.003 3.003 0 0 0-.458-2.072zM6.973 17.368H3.97a.5.5 0 0 1-.49-.584l2.75-17.072A1.5 1.5 0 0 1 7.712-.584h6.223a4.004 4.004 0 0 1 3.97 3.513l.458 2.842a1 1 0 0 1-.983 1.158H12.86a2 2 0 0 0-1.977 1.68l-1.458 9.056a2.002 2.002 0 0 0 .494 1.705l-2.946-.042z"/></svg>';
             $output .= esc_html($button_text);
@@ -2438,7 +2582,7 @@ if (!function_exists('i4ware_paypal_button_shortcode')) {
         if (!empty($a['id'])) {
             $hosted_button_id = sanitize_text_field($a['id']);
             $unique_id = 'paypal-hosted-form-' . uniqid();
-            $output = '<div class="i4ware-paypal-button-container" style="margin: 25px 0; text-align: center;">';
+            $output = '<div class="i4ware-paypal-button-container">';
             $output .= '<form id="' . esc_attr($unique_id) . '" action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" style="display: inline-block;">';
             $output .= '<input type="hidden" name="cmd" value="_s-xclick" />';
             $output .= '<input type="hidden" name="hosted_button_id" value="' . esc_attr($hosted_button_id) . '" />';
