@@ -3,7 +3,7 @@
  * Plugin Name: Gemini AI Avatar Assistant
  * Plugin URI: https://mattikiviharju.i4ware.fi/
  * Description: Google Gemini -pohjainen puhuva AI-avatar ja avustaja Matti Kiviharjun verkkosivustolle.
- * Version: 1.0.2
+ * Version: 1.3.1
  * Author: Matti Kiviharju / i4ware Software
  * Author URI: https://www.i4ware.fi/
  * Text Domain: gemini-avatar-assistant
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GEMINI_AVATAR_VERSION', '1.0.2' );
+define( 'GEMINI_AVATAR_VERSION', '1.3.1' );
 define( 'GEMINI_AVATAR_PLUGIN_FILE', __FILE__ );
 define( 'GEMINI_AVATAR_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GEMINI_AVATAR_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -26,6 +26,9 @@ define( 'GEMINI_AVATAR_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 require_once GEMINI_AVATAR_PLUGIN_DIR . 'includes/class-settings.php';
 require_once GEMINI_AVATAR_PLUGIN_DIR . 'includes/class-knowledge-base.php';
 require_once GEMINI_AVATAR_PLUGIN_DIR . 'includes/class-gemini-client.php';
+require_once GEMINI_AVATAR_PLUGIN_DIR . 'includes/class-fish-audio-client.php';
+require_once GEMINI_AVATAR_PLUGIN_DIR . 'includes/class-outreach-db.php';
+require_once GEMINI_AVATAR_PLUGIN_DIR . 'includes/class-outreach-engine.php';
 require_once GEMINI_AVATAR_PLUGIN_DIR . 'includes/class-api-endpoint.php';
 require_once GEMINI_AVATAR_PLUGIN_DIR . 'admin/class-admin.php';
 require_once GEMINI_AVATAR_PLUGIN_DIR . 'public/class-public.php';

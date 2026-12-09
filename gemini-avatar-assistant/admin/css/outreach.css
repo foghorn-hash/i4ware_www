@@ -1,0 +1,440 @@
+/* Gemini AI Pro B2B Outreach Dashboard Styles */
+.gemini-outreach-wrap {
+	max-width: 1360px;
+}
+
+.outreach-kpi-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+	gap: 14px;
+	margin-bottom: 20px;
+}
+
+.outreach-kpi-card {
+	background: #ffffff;
+	border: 1px solid #cbd5e1;
+	border-left: 4px solid #0f172a;
+	border-radius: 8px;
+	padding: 16px 18px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.outreach-kpi-card.kpi-blue { border-left-color: #0284c7; }
+.outreach-kpi-card.kpi-green { border-left-color: #16a34a; }
+.outreach-kpi-card.kpi-purple { border-left-color: #7c3aed; }
+.outreach-kpi-card.kpi-amber { border-left-color: #d97706; }
+
+.outreach-kpi-card .kpi-num {
+	font-size: 26px;
+	font-weight: 700;
+	color: #0f172a;
+	line-height: 1.1;
+}
+
+.outreach-kpi-card .kpi-label {
+	font-size: 12px;
+	color: #64748b;
+	font-weight: 600;
+}
+
+.outreach-preset-chips {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 16px;
+}
+
+.outreach-preset-chips .preset-label {
+	font-size: 12px;
+	font-weight: 600;
+	color: #475569;
+	margin-right: 4px;
+}
+
+.outreach-preset-chip {
+	background: #f1f5f9;
+	border: 1px solid #cbd5e1;
+	border-radius: 999px;
+	padding: 4px 11px;
+	font-size: 12px;
+	color: #1e293b;
+	cursor: pointer;
+	transition: all 0.15s ease;
+}
+
+.outreach-preset-chip:hover {
+	background: #e0f2fe;
+	border-color: #0284c7;
+	color: #0369a1;
+}
+
+.outreach-form-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 14px;
+}
+
+.outreach-field {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+.outreach-field-full {
+	grid-column: 1 / -1;
+}
+
+.outreach-field label {
+	font-size: 12.5px;
+	font-weight: 600;
+	color: #1e293b;
+}
+
+.outreach-field input[type="text"],
+.outreach-field input[type="email"],
+.outreach-field input[type="url"],
+.outreach-field select,
+.outreach-field textarea {
+	width: 100%;
+	max-width: 100%;
+	padding: 7px 10px;
+	border: 1px solid #cbd5e1;
+	border-radius: 6px;
+	font-size: 13px;
+}
+
+.outreach-checkbox-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 18px;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 8px;
+	padding: 10px 14px;
+}
+
+.outreach-checkbox-row.compact {
+	gap: 8px 14px;
+	padding: 8px 10px;
+}
+
+.outreach-cat-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-weight: 400 !important;
+	cursor: pointer;
+}
+
+.outreach-actions-bar {
+	flex-direction: row !important;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px;
+	padding-top: 6px;
+}
+
+.outreach-subpanel {
+	margin-top: 18px;
+	padding: 16px 18px;
+	background: #f8fafc;
+	border: 1px dashed #94a3b8;
+	border-radius: 8px;
+}
+
+.outreach-subpanel h3 {
+	margin: 0 0 12px;
+	font-size: 14px;
+	color: #0f172a;
+}
+
+.outreach-sources-box {
+	margin-top: 12px;
+	padding: 10px 14px;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 6px;
+	font-size: 12px;
+	color: #334155;
+}
+
+.outreach-sources-box a {
+	display: inline-block;
+	margin: 2px 8px 2px 0;
+	color: #0284c7;
+	text-decoration: none;
+}
+
+.outreach-sources-box a:hover {
+	text-decoration: underline;
+}
+
+.outreach-table-toolbar {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 14px;
+	margin-bottom: 14px;
+}
+
+.outreach-filters {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.outreach-filters input[type="search"] {
+	min-width: 220px;
+}
+
+.outreach-bulk-bar {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 8px;
+	padding: 10px 14px;
+	margin-bottom: 14px;
+}
+
+#bulk-selected-count {
+	font-weight: 700;
+	color: #0f172a;
+	min-width: 72px;
+}
+
+.outreach-bulk-progress {
+	font-size: 12.5px;
+	color: #0369a1;
+	font-weight: 600;
+}
+
+.outreach-table-scroll {
+	overflow-x: auto;
+}
+
+.outreach-table td {
+	vertical-align: top;
+	font-size: 12.5px;
+}
+
+.outreach-company-title {
+	font-weight: 700;
+	font-size: 13.5px;
+	color: #0f172a;
+	display: block;
+}
+
+.outreach-industry-tag {
+	display: inline-block;
+	background: #e0f2fe;
+	color: #0369a1;
+	font-size: 11px;
+	font-weight: 600;
+	padding: 1px 7px;
+	border-radius: 999px;
+	margin: 3px 0;
+}
+
+.outreach-sell-snippet {
+	color: #475569;
+	font-size: 12px;
+	margin-top: 4px;
+	line-height: 1.4;
+}
+
+.outreach-role-badge {
+	display: inline-block;
+	font-size: 10.5px;
+	font-weight: 700;
+	text-transform: uppercase;
+	padding: 2px 7px;
+	border-radius: 4px;
+	margin-bottom: 4px;
+}
+
+.role-ceo { background: #fef3c7; color: #92400e; }
+.role-cto { background: #ede9fe; color: #5b21b6; }
+.role-info { background: #e2e8f0; color: #334155; }
+
+.outreach-email-missing {
+	color: #dc2626;
+	font-weight: 600;
+	font-size: 11.5px;
+}
+
+.outreach-status-pill {
+	display: inline-block;
+	padding: 3px 9px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.status-new { background: #f1f5f9; color: #475569; }
+.status-ready { background: #dbeafe; color: #1d4ed8; }
+.status-sent { background: #dcfce7; color: #15803d; }
+.status-clicked { background: #f3e8ff; color: #7e22ce; }
+.status-failed { background: #fee2e2; color: #b91c1c; }
+
+.outreach-hash-code {
+	display: inline-block;
+	font-family: monospace;
+	font-size: 11.5px;
+	background: #f1f5f9;
+	padding: 2px 6px;
+	border-radius: 4px;
+	color: #0f172a;
+	margin-bottom: 5px;
+}
+
+.outreach-row-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+}
+
+.outreach-row-actions .button-small {
+	font-size: 11.5px;
+	padding: 0 7px;
+	line-height: 24px;
+	min-height: 26px;
+}
+
+/* Modal */
+.outreach-modal-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 100050;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+}
+
+.outreach-modal-backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgba(15, 23, 42, 0.72);
+	backdrop-filter: blur(4px);
+}
+
+.outreach-modal-dialog {
+	position: relative;
+	z-index: 2;
+	width: 100%;
+	max-width: 1060px;
+	max-height: 92vh;
+	background: #ffffff;
+	border-radius: 12px;
+	box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+.outreach-modal-header {
+	background: #0f172a;
+	color: #ffffff;
+	padding: 16px 22px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+}
+
+.outreach-modal-header h2 {
+	color: #ffffff;
+	font-size: 17px;
+}
+
+.modal-hash-url {
+	font-size: 12px;
+	color: #38bdf8;
+	font-family: monospace;
+	margin-top: 3px;
+	word-break: break-all;
+}
+
+.outreach-modal-close {
+	background: rgba(255, 255, 255, 0.12);
+	border: none;
+	color: #ffffff;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.outreach-modal-close:hover {
+	background: rgba(239, 68, 68, 0.5);
+}
+
+.outreach-modal-body {
+	padding: 20px 22px;
+	overflow-y: auto;
+	flex: 1;
+}
+
+.outreach-modal-grid {
+	display: grid;
+	grid-template-columns: 1fr 1.25fr;
+	gap: 22px;
+}
+
+@media (max-width: 900px) {
+	.outreach-modal-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+.outreach-modal-col h3 {
+	margin: 0 0 10px;
+	padding-bottom: 6px;
+	border-bottom: 1px solid #e2e8f0;
+	font-size: 14px;
+	color: #0f172a;
+}
+
+.outreach-modal-col .outreach-field {
+	margin-bottom: 10px;
+}
+
+.outreach-field-row {
+	display: flex;
+	gap: 10px;
+}
+
+.outreach-quick-contacts {
+	background: #f0f9ff;
+	border: 1px solid #bae6fd;
+	border-radius: 6px;
+	padding: 8px 10px;
+	margin-bottom: 10px;
+	font-size: 12px;
+}
+
+.outreach-quick-contacts button {
+	margin: 3px 4px 0 0;
+}
+
+.outreach-modal-footer {
+	background: #f8fafc;
+	border-top: 1px solid #e2e8f0;
+	padding: 14px 22px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px;
+}

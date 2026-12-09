@@ -4067,3 +4067,104 @@ function i4ware_register_sdk_screenshot_acf_fields()
  * Loaded modularly from inc/paypal/
  * ----------------------------------------------------------------------
  */
+
+/**
+ * ----------------------------------------------------------------------
+ * Standalone Editorial /media Layout Routing & Style Isolation
+ * Serves page-media.php at /media and /en/media even without a WP Page,
+ * and dequeues conflicting default theme stylesheets so /media stays pure.
+ * ----------------------------------------------------------------------
+ */
+function i4ware_is_media_layout_request()
+{
+    if (is_admin()) {
+        return false;
+    }
+
+    if (function_exists('is_page') && (is_page('media') || is_page_template('page-media.php') || 'page-media.php' === get_page_template_slug(get_queried_object_id()))) {
+        return true;
+    }
+
+    $request_uri = isset($_SERVER['REQUEST_URI']) ? (string) $_SERVER['REQUEST_URI'] : '';
+    $request_path = wp_parse_url($request_uri, PHP_URL_PATH);
+    if (!is_string($request_path)) {
+        return false;
+    }
+
+    $home_path = wp_parse_url(home_url('/'), PHP_URL_PATH);
+    $home_path = is_string($home_path) ? trim($home_path, '/') : '';
+    $relative_path = trim($request_path, '/');
+
+    if ($home_path !== '' && stripos($relative_path, $home_path . '/') === 0) {
+        $relative_path = substr($relative_path, strlen($home_path) + 1);
+    } elseif ($home_path !== '' && strcasecmp($relative_path, $home_path) === 0) {
+        $relative_path = '';
+    }
+
+    $normalized = strtolower(trim($relative_path, '/'));
+    return ($normalized === 'media' || $normalized === 'en/media');
+}
+
+// Explicitly register the custom page template so Gutenberg always enables the Template dropdown immediately
+add_filter('theme_page_templates', function ($templates) {
+    $templates['page-media.php'] = 'i4ware Media Editorial (/media)';
+    return $templates;
+});
+
+add_filter('pre_handle_404', function ($preempt, $wp_query) {
+    if (i4ware_is_media_layout_request()) {
+        if ($wp_query instanceof WP_Query) {
+            $wp_query->is_404 = false;
+        }
+        status_header(200);
+        return true;
+    }
+    return $preempt;
+}, 10, 2);
+
+add_filter('template_include', function ($template) {
+    if (i4ware_is_media_layout_request()) {
+        $media_template = get_template_directory() . '/page-media.php';
+        if (file_exists($media_template)) {
+            global $wp_query;
+            if ($wp_query instanceof WP_Query) {
+                $wp_query->is_404 = false;
+            }
+            status_header(200);
+            return $media_template;
+        }
+    }
+    return $template;
+}, 99);
+
+add_filter('pre_get_document_title', function ($title) {
+    if (i4ware_is_media_layout_request()) {
+        return 'Digital way to vision — i4ware Software';
+    }
+    return $title;
+}, 99);
+
+add_filter('body_class', function ($classes) {
+    if (i4ware_is_media_layout_request()) {
+        $classes = array_diff($classes, array('error404'));
+        $classes[] = 'i4m-media-page';
+    }
+    return array_values(array_unique($classes));
+}, 99);
+
+add_action('wp_enqueue_scripts', function () {
+    if (!i4ware_is_media_layout_request()) {
+        return;
+    }
+
+    // Dequeue conflicting default blue theme styles and nav scripts on /media
+    wp_dequeue_style('i4waresoftware-style');
+    wp_dequeue_style('i4waresoftware-main');
+    wp_dequeue_style('tk-mega-style');
+    wp_dequeue_style('i4ware-sdk-page');
+
+    wp_dequeue_script('i4waresoftware-main');
+    wp_dequeue_script('dropdown-menu');
+    wp_dequeue_script('tk-mega-script');
+}, 99);
+

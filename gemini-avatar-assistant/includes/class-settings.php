@@ -48,6 +48,19 @@ class Gemini_Avatar_Settings {
 		return array(
 			// API & Models
 			'api_key'                 => '',
+			'chat_provider'           => 'auto', // 'auto' (OpenAI if key set, else Gemini + failover), 'openai', 'gemini'
+			'openai_api_key'          => '',
+			'openai_chat_model'       => 'gpt-4o-mini',
+			'fish_audio_api_key'      => '',
+			'tts_provider'            => 'fish_audio', // 'fish_audio' or 'gemini'
+			'fish_audio_model'        => 's3-pro',
+			'fish_voice_preset'       => 'darth_vader', // 'darth_vader' or 'emperor_palpatine'
+			'fish_vader_reference_id'     => '',
+			'fish_palpatine_reference_id' => '',
+			'fish_mark_cash_reference_id' => '',
+			'fish_enable_expression_tags' => 1,
+			'fish_expression_tags'        => '[whispering], [angry], [breathy], [sighing], [audience laughing], [chuckling], [laughing]',
+			'fish_hide_tags_in_chat'      => 0,
 			'text_model'              => 'gemini-3.8-flash',
 			'tts_model'               => 'gemini-3.8-flash-tts',
 			'tts_voice'               => 'Puck',
@@ -61,6 +74,9 @@ class Gemini_Avatar_Settings {
 			'avatar_type'             => 'photo', // 'photo' or 'svg'
 			'avatar_image_url'        => $default_avatar,
 			'avatar_image_id'         => $default_avatar_id,
+			'vader_avatar_url'        => defined( 'GEMINI_AVATAR_PLUGIN_URL' ) ? GEMINI_AVATAR_PLUGIN_URL . 'public/images/avatar-darth-vader.svg' : '',
+			'palpatine_avatar_url'    => defined( 'GEMINI_AVATAR_PLUGIN_URL' ) ? GEMINI_AVATAR_PLUGIN_URL . 'public/images/avatar-emperor-palpatine.svg' : '',
+			'mark_cash_avatar_url'    => defined( 'GEMINI_AVATAR_PLUGIN_URL' ) ? GEMINI_AVATAR_PLUGIN_URL . 'public/images/avatar-mark-cash-emperor-hamliton.svg' : '',
 
 			// Knowledge Base
 			'included_post_types'     => array(
@@ -94,6 +110,9 @@ class Gemini_Avatar_Settings {
 				. "- Räätälöidyt verkkosovellukset (Laravel, React, Node.js), WordPress-kehitys (https://www.i4ware.fi/palvelut/wordpress-kehitys/), lisäosat ja teemat, järjestelmäintegraatiot (ERP, CRM, API), Atlassian Forge -kehitys ja tekoälyratkaisut.\n"
 				. "- Hinnoittelu projektikohtaisesti asiakkaan tarpeen ja laajuuden mukaan tarjouksella.\n"
 				. "- Yhteydenotto ja tarjouspyynnöt: info@i4ware.fi tai puhelin +358 40 820 0691 (sivuston yhteydenottosivu: https://www.i4ware.fi/yritys/yhteystiedot-ja-tiimi/).\n\n"
+				. "5. KUMPPANUUDET, AFFILIATE-KUMPPANIT JA ASIAKKAAT:\n"
+				. "- Kumppanuudet ja affiliate-kumppanit: https://www.i4ware.fi/yritys/kumppanuudet/ (mm. Red Hat Technology Partner sekä 18 suositeltua B2B-ohjelmistokumppania).\n"
+				. "- Asiakkaat ja referenssit: https://www.i4ware.fi/yritys/asiakkaat/.\n\n"
 				. "SOPIMUSEHDOT JA RAJOITUKSET:\n"
 				. "Tekoälyavustaja ei voi tehdä sitovia sopimuksia, antaa virallisia hintalupauksia, käynnistää maksua tai hyväksyä sopimusehtoja asiakkaan puolesta. Kaikki kaupalliset sopimukset vahvistetaan suoraan asiakkaan toimesta kassalla tai kirjallisella sopimuksella.",
 
@@ -112,6 +131,61 @@ class Gemini_Avatar_Settings {
 			// Privacy
 			'privacy_notice'          => 'Viestisi käsitellään Googlen Gemini -tekoälypalvelussa. Emme tallenna keskusteluhistoriaa palvelimelle.',
 			'privacy_policy_url'      => $privacy_url,
+
+			// B2B Outreach & OpenAI Web Search
+			'outreach_openai_model'       => 'gpt-4.1',
+			'outreach_pro_model'          => 'gemini-2.5-pro',
+			'outreach_landing_url'        => home_url( '/' ),
+			'outreach_sender_name'        => 'Matti Kiviharju / i4ware Software',
+			'outreach_sender_email'       => 'info@i4ware.fi',
+			'outreach_reply_to'           => 'info@i4ware.fi',
+
+			// B2B Outreach SMTP Settings (scoped to offer emails)
+			'outreach_smtp_enabled'           => 0,
+			'outreach_smtp_host'              => '',
+			'outreach_smtp_port'              => 587,
+			'outreach_smtp_encryption'        => 'tls', // 'tls', 'ssl', 'none'
+			'outreach_smtp_auth'              => 1,
+			'outreach_smtp_username'          => '',
+			'outreach_smtp_password'          => '',
+			'outreach_smtp_allow_self_signed' => 0,
+			'outreach_smtp_timeout'           => 20,
+			'outreach_catalog_tuotteet'   => "TUOTTEET (https://www.i4ware.fi/tuotteet/):\n"
+				. "- Timesheet for Jira for Railroad (https://marketplace.atlassian.com/apps/3844312374/timesheet-for-jira-for-railroad), Healthcare (https://marketplace.atlassian.com/apps/1223446/timesheet-for-jira-for-healthcare) ja Cities (https://marketplace.atlassian.com/apps/942289713/timesheet-for-jira-for-cities) – ammattitason työajanseuranta ja tuntiraportointi Atlassian Marketplacesta.\n"
+				. "- i4ware SDK low-code-alusta (https://www.i4ware.fi/tuotteet/i4ware-sdk/) – nopea sovelluskehitys ja integraatiot.\n"
+				. "- i4ware AI Assistant (https://www.i4ware.fi/tuotteet/i4ware-ai-assistant-reaaliaikainen-chat/) – reaaliaikainen organisaatioiden tekoälyavustaja ja puhuva AI-avatar.\n"
+				. "- i4ware-Laskutuspilvi (https://www.i4ware.fi/tuotteet/i4ware-laskupilvi-ms-excel-laskupohja-pdf/) – sähköinen laskutus ja PDF-laskut.\n"
+				. "- i4ware Job Seeker Autopilot AI (https://www.i4ware.fi/tuotteet/i4ware-job-seeker-autopilot-ai-life-cycle-management-system/) – tekoälyavusteinen rekrytointi- ja työnhaun hallinta.",
+			'outreach_catalog_palvelut'   => "PALVELUT (https://www.i4ware.fi/palvelut/):\n"
+				. "- Räätälöity ohjelmistokehitys ja WordPress-kehitys (https://www.i4ware.fi/palvelut/wordpress-kehitys/): React, Laravel, Node.js, WooCommerce, ERP/CRM/API-integraatiot, Atlassian Forge -sovellukset ja Gemini/AI-automaatiot.\n"
+				. "- Web-hotellipalvelu (https://www.i4ware.fi/palvelut/web-hotellipalvelu-wordpress-ja-open-source-php-sovellusten-hostaus/): 20 €/kk + ALV 25,5 % Leaseweb Amsterdam -datakeskuksessa (rajattomat tietokannat ja sähköpostit, SSL Grade A+).\n"
+				. "- Kaupalliset mainospaikat ja näkyvyyspaketit (https://www.i4ware.fi/#paypal-advertising): logo-, banneri- tai tekstimainos i4ware.fi-sivustolla (kuukausitilaus tai 30 pv kertamaksu, maksutavat Stripe, Google Pay ja PayPal).",
+			'outreach_catalog_pelit'      => "PELIT & PELILLISTÄMINEN (https://www.i4ware.fi/pelit/):\n"
+				. "- Räätälöity pelikehitys, selain- ja mobiilipelit, pelillistetyt brändi- ja koulutusratkaisut (gamification), interaktiiviset markkinointipelit ja AI-pohjaiset pelimekaniikat.\n"
+				. "- Soveltuu erinomaisesti asiakasaktivointiin, rekrytointikampanjoihin, tuote-esittelyihin ja henkilöstön koulutukseen.",
+			'outreach_catalog_lahjoitus'  => "LAHJOITUS & TUKIMAKSUT (https://www.i4ware.fi/#paypal-advertising):\n"
+				. "- Avoimen lähdekoodin ohjelmistokehityksen, i4ware SDK:n ja digitaalisten työkalujen tukeminen tukimaksuilla, lahjoituksilla tai yrityssponsoroinnilla (Pronssi-, Hopea-, Kulta-, Platina- ja kumppanuustasot).\n"
+				. "- Helpot ja turvalliset maksutavat: Stripe (korttimaksut), Google Pay ja PayPal (kertamaksu tai joustava kuukausituki, virallinen PDF-kuitti kirjanpitoon).",
+			'outreach_catalog_affiliate'  => "AFFILIATE-KUMPPANIT JA KUMPPANUUDET (https://www.i4ware.fi/yritys/kumppanuudet/ – suosittelemamme B2B-ohjelmistot ja työkalut kumppanuuslinkkiemme kautta ilman lisäkuluja asiakkaalle):\n"
+				. "- Weave Communications Inc. — Terveydenhuollon asiakasviestintä- ja maksualusta\n"
+				. "- DataForSEO — Hakukoneoptimoinnin (SEO) rajapinnat ja data-API:t\n"
+				. "- ShopRaise — Hyväntekeväisyys ja varainhankinta\n"
+				. "- PrintSage — Tilauspainatuspalvelut (Print-on-Demand)\n"
+				. "- Amplemarket — Tekoälypohjainen B2B-myynti ja asiakashankinta\n"
+				. "- LearnWorlds — Verkko-oppimisympäristö ja verkkokurssialusta\n"
+				. "- Uniqode — QR-koodien ja digitaalisten käyntikorttien alusta\n"
+				. "- Runpod — Pilvipohjainen GPU-laskenta ja tekoälyinfrastruktuuri\n"
+				. "- Capsule and Transpond — Asiakkuudenhallinta (CRM) ja sähköpostimarkkinointi\n"
+				. "- Apollo.io — B2B-myyntitiedon analysointi, prospektointi ja liidien generointi\n"
+				. "- Buddy Punch — Työajanseuranta- ja henkilöstöhallinto-ohjelmisto\n"
+				. "- MRPeasy — Tuotannonohjaus- ja ERP-ohjelmisto valmistaville yrityksille\n"
+				. "- Deel — Globaalin työvoiman, palkanlaskennan ja alihankkijoiden hallinta\n"
+				. "- Unleashed Software by The Access Group — Varastonhallintaohjelmistot\n"
+				. "- Trainual — Henkilöstön perehdytys ja prosessien dokumentointi\n"
+				. "- Payoneer Workforce Management — Globaalin työvoiman ja alihankkijoiden hallinta\n"
+				. "- KrispCall — Tekoälypohjainen pilvipuhelin- ja viestintäalusta yrityksille\n"
+				. "- Eleven Labs — AI-äänigenerointi ja puhesynteesi\n"
+				. "- Huom: Osa linkeistä on kumppanuuslinkkejä (affiliate-linkkejä), joista i4ware Software voi saada komission ilman asiakkaalle aiheutuvia lisäkuluja.",
 		);
 	}
 
@@ -278,6 +352,263 @@ class Gemini_Avatar_Settings {
 	}
 
 	/**
+	 * Retrieve OpenAI API key from wp-config, env, plugin settings, or existing site plugins
+	 *
+	 * @return string
+	 */
+	public static function get_openai_api_key() {
+		if ( defined( 'OPENAI_API_KEY' ) && ! empty( OPENAI_API_KEY ) ) {
+			return trim( (string) OPENAI_API_KEY );
+		}
+		$env_key = getenv( 'OPENAI_API_KEY' );
+		if ( ! empty( $env_key ) ) {
+			return trim( (string) $env_key );
+		}
+		$saved = trim( (string) self::get( 'openai_api_key', '' ) );
+		if ( ! empty( $saved ) ) {
+			return $saved;
+		}
+		// Reuse existing OpenAI key if already configured in other i4ware plugins
+		foreach ( array( 'i4ware_ai_seo_api_key', 'mh_ats_openai_api_key', 'wtbai_openai_api_key' ) as $opt_name ) {
+			$fallback = trim( (string) get_option( $opt_name, '' ) );
+			if ( ! empty( $fallback ) ) {
+				return $fallback;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Check if OpenAI API key is configured
+	 *
+	 * @return bool
+	 */
+	public static function has_openai_api_key() {
+		$key = self::get_openai_api_key();
+		return ! empty( $key );
+	}
+
+	/**
+	 * Source of active OpenAI API key
+	 *
+	 * @return string
+	 */
+	public static function get_openai_api_key_source() {
+		if ( defined( 'OPENAI_API_KEY' ) && ! empty( OPENAI_API_KEY ) ) {
+			return 'wp-config.php (OPENAI_API_KEY)';
+		}
+		if ( getenv( 'OPENAI_API_KEY' ) ) {
+			return 'Ympäristömuuttuja (OPENAI_API_KEY)';
+		}
+		if ( ! empty( self::get( 'openai_api_key', '' ) ) ) {
+			return 'Lisäosan asetus';
+		}
+		foreach ( array( 'i4ware_ai_seo_api_key', 'mh_ats_openai_api_key', 'wtbai_openai_api_key' ) as $opt_name ) {
+			if ( ! empty( get_option( $opt_name, '' ) ) ) {
+				return 'Jaettu WP-asetus (' . $opt_name . ')';
+			}
+		}
+		return 'Ei määritetty';
+	}
+
+	/**
+	 * Retrieve Fish Audio API key from wp-config, env, or plugin settings
+	 *
+	 * @return string
+	 */
+	public static function get_fish_audio_api_key() {
+		if ( defined( 'FISH_AUDIO_API_KEY' ) && ! empty( FISH_AUDIO_API_KEY ) ) {
+			return trim( (string) FISH_AUDIO_API_KEY );
+		}
+		$env_key = getenv( 'FISH_AUDIO_API_KEY' );
+		if ( ! empty( $env_key ) ) {
+			return trim( (string) $env_key );
+		}
+		$saved = trim( (string) self::get( 'fish_audio_api_key', '' ) );
+		if ( ! empty( $saved ) ) {
+			return $saved;
+		}
+		return '';
+	}
+
+	/**
+	 * Check if Fish Audio API key is configured
+	 *
+	 * @return bool
+	 */
+	public static function has_fish_audio_api_key() {
+		$key = self::get_fish_audio_api_key();
+		return ! empty( $key );
+	}
+
+	/**
+	 * Source of active Fish Audio API key
+	 *
+	 * @return string
+	 */
+	public static function get_fish_audio_api_key_source() {
+		if ( defined( 'FISH_AUDIO_API_KEY' ) && ! empty( FISH_AUDIO_API_KEY ) ) {
+			return 'wp-config.php (FISH_AUDIO_API_KEY)';
+		}
+		if ( getenv( 'FISH_AUDIO_API_KEY' ) ) {
+			return 'Ympäristömuuttuja (FISH_AUDIO_API_KEY)';
+		}
+		if ( ! empty( self::get( 'fish_audio_api_key', '' ) ) ) {
+			return 'Lisäosan asetus';
+		}
+		return 'Ei määritetty';
+	}
+
+	/**
+	 * Available OpenAI models for live AI Assistant chat
+	 *
+	 * @return array
+	 */
+	public static function get_openai_chat_models() {
+		return array(
+			'gpt-4o-mini'  => 'OpenAI GPT-4o Mini (Suositus chattiin – erittäin nopea & vakaa)',
+			'gpt-4.1-mini' => 'OpenAI GPT-4.1 Mini (Uusin nopea chat-malli)',
+			'gpt-4.1'      => 'OpenAI GPT-4.1 (Korkein laatu)',
+			'gpt-4o'       => 'OpenAI GPT-4o (Monipuolinen)',
+		);
+	}
+
+	/**
+	 * Available OpenAI models for B2B Web Search & Outreach
+	 *
+	 * @return array
+	 */
+	public static function get_openai_models() {
+		return array(
+			'gpt-4.1'      => 'OpenAI GPT-4.1 (Suositus Web-hakuun & B2B-analyysiin)',
+			'gpt-4o'       => 'OpenAI GPT-4o (Monipuolinen & luotettava Web-haku)',
+			'gpt-4o-mini'  => 'OpenAI GPT-4o Mini (Nopea & edullinen Web-haku)',
+			'gpt-5'        => 'OpenAI GPT-5 (Syvä päättely & Web-haku)',
+			'gpt-5-mini'   => 'OpenAI GPT-5 Mini (Nopea päättely)',
+		);
+	}
+
+	/**
+	 * Get active OpenAI model for outreach search & copywriting
+	 *
+	 * @return string
+	 */
+	public static function get_active_openai_model() {
+		$model = self::get( 'outreach_openai_model', 'gpt-4.1' );
+		$valid = array_keys( self::get_openai_models() );
+		if ( ! in_array( $model, $valid, true ) ) {
+			return 'gpt-4.1';
+		}
+		return $model;
+	}
+
+	/**
+	 * Available Fish Audio TTS models
+	 *
+	 * @return array
+	 */
+	public static function get_fish_audio_models() {
+		return array(
+			's3-pro'        => 'Fish Audio S3 Pro (Suositus – paras luonnollisuus ja matala viive)',
+			's3-pro-free'   => 'Fish Audio S3 Pro Free',
+			's2.1-pro'      => 'Fish Audio S2.1 Pro',
+			's2.1-pro-free' => 'Fish Audio S2.1 Pro Free',
+			'drama-3'       => 'Fish Audio Drama 3 (Dramaattinen hahmoääni)',
+			's2-pro'        => 'Fish Audio S2 Pro',
+		);
+	}
+
+	/**
+	 * Get active Fish Audio TTS model
+	 *
+	 * @return string
+	 */
+	public static function get_active_fish_model() {
+		$model = self::get( 'fish_audio_model', 's3-pro' );
+		$valid = array_keys( self::get_fish_audio_models() );
+		if ( ! in_array( $model, $valid, true ) ) {
+			return 's3-pro';
+		}
+		return $model;
+	}
+
+	/**
+	 * Get resolved avatar image URL for a given Fish Audio character voice
+	 *
+	 * @param string $voice_preset 'darth_vader' | 'emperor_palpatine'
+	 * @return string
+	 */
+	public static function get_voice_avatar_url( $voice_preset = '' ) {
+		if ( empty( $voice_preset ) ) {
+			$voice_preset = self::get( 'fish_voice_preset', 'darth_vader' );
+		}
+
+		if ( 'emperor_palpatine' === $voice_preset ) {
+			$url = trim( (string) self::get( 'palpatine_avatar_url', '' ) );
+			if ( ! empty( $url ) ) {
+				return $url;
+			}
+			return defined( 'GEMINI_AVATAR_PLUGIN_URL' ) ? GEMINI_AVATAR_PLUGIN_URL . 'public/images/avatar-emperor-palpatine.svg' : self::get( 'avatar_image_url', '' );
+		}
+
+		if ( 'mark_cash_emperor_hamliton' === $voice_preset ) {
+			$url = trim( (string) self::get( 'mark_cash_avatar_url', '' ) );
+			if ( ! empty( $url ) ) {
+				return $url;
+			}
+			return defined( 'GEMINI_AVATAR_PLUGIN_URL' ) ? GEMINI_AVATAR_PLUGIN_URL . 'public/images/avatar-mark-cash-emperor-hamliton.svg' : self::get( 'avatar_image_url', '' );
+		}
+
+		$url = trim( (string) self::get( 'vader_avatar_url', '' ) );
+		if ( ! empty( $url ) ) {
+			return $url;
+		}
+		return defined( 'GEMINI_AVATAR_PLUGIN_URL' ) ? GEMINI_AVATAR_PLUGIN_URL . 'public/images/avatar-darth-vader.svg' : self::get( 'avatar_image_url', '' );
+	}
+
+	/**
+	 * Available Fish Audio voice presets (Darth Vader & Emperor Palpatine)
+	 *
+	 * @return array
+	 */
+	public static function get_fish_voice_options() {
+		return array(
+			'darth_vader'                => 'Darth Vader (Matala, käskevä & ikoninen)',
+			'emperor_palpatine'          => 'Emperor Palpatine (Synkkä, karhea & dramaattinen)',
+			'mark_cash_emperor_hamliton' => 'MARK Cash Emperor HAMLITON (Karismaattinen & hallitseva)',
+		);
+	}
+
+	/**
+	 * Available Gemini Pro & Search Grounding models for B2B outreach
+	 *
+	 * @return array
+	 */
+	public static function get_pro_models() {
+		return array(
+			'gemini-2.5-pro'         => 'Gemini 2.5 Pro (Suositus Google-hakuun & B2B-analyysiin)',
+			'gemini-3-pro-preview'   => 'Gemini 3 Pro Preview (Uusin Pro-päättelymalli)',
+			'gemini-pro-latest'      => 'Gemini Pro Latest (Automaattisesti uusin Pro)',
+			'gemini-2.5-flash'       => 'Gemini 2.5 Flash (Nopea Google-haku)',
+			'gemini-3.8-flash'       => 'Gemini 3.8 Flash (Nopea malli)',
+		);
+	}
+
+	/**
+	 * Get active Pro model for outreach Google Search & copywriting
+	 *
+	 * @return string
+	 */
+	public static function get_active_pro_model() {
+		$model = self::get( 'outreach_pro_model', 'gemini-2.5-pro' );
+		$valid = array_keys( self::get_pro_models() );
+		if ( ! in_array( $model, $valid, true ) ) {
+			return 'gemini-2.5-pro';
+		}
+		return $model;
+	}
+
+	/**
 	 * Available text models
 	 *
 	 * @return array
@@ -306,6 +637,413 @@ class Gemini_Avatar_Settings {
 			'gemini-2.5-flash-preview-tts' => 'Gemini 2.5 Flash Preview TTS',
 			'gemini-2.5-flash'             => 'Gemini 2.5 Flash (Audio)',
 		);
+	}
+
+	/**
+	 * Encrypt an SMTP secret using AES-256-CBC keyed from WordPress salts.
+	 *
+	 * @param string $plaintext
+	 * @return string
+	 */
+	public static function encrypt_secret( $plaintext ) {
+		$plaintext = (string) $plaintext;
+		if ( '' === $plaintext ) {
+			return '';
+		}
+		if ( 0 === strpos( $plaintext, 'enc:v1:' ) ) {
+			return $plaintext;
+		}
+		if ( ! function_exists( 'openssl_encrypt' ) ) {
+			return 'enc:b64:' . base64_encode( $plaintext );
+		}
+		$key = hash( 'sha256', 'gemini_avatar_smtp|' . ( defined( 'SECURE_AUTH_KEY' ) ? SECURE_AUTH_KEY : '' ) . ( defined( 'AUTH_SALT' ) ? AUTH_SALT : ABSPATH ), true );
+		$iv  = random_bytes( 16 );
+		$ct  = openssl_encrypt( $plaintext, 'aes-256-cbc', $key, OPENSSL_RAW_DATA, $iv );
+		if ( false === $ct ) {
+			return '';
+		}
+		$mac = hash_hmac( 'sha256', $iv . $ct, $key, true );
+		return 'enc:v1:' . base64_encode( $iv . $mac . $ct );
+	}
+
+	/**
+	 * Decrypt an SMTP secret encrypted by encrypt_secret().
+	 *
+	 * @param string $stored
+	 * @return string
+	 */
+	public static function decrypt_secret( $stored ) {
+		$stored = (string) $stored;
+		if ( '' === $stored ) {
+			return '';
+		}
+		if ( 0 === strpos( $stored, 'enc:b64:' ) ) {
+			$dec = base64_decode( substr( $stored, 8 ), true );
+			return false === $dec ? '' : $dec;
+		}
+		if ( 0 !== strpos( $stored, 'enc:v1:' ) ) {
+			// Legacy plaintext fallback.
+			return $stored;
+		}
+		if ( ! function_exists( 'openssl_decrypt' ) ) {
+			return '';
+		}
+		$raw = base64_decode( substr( $stored, 7 ), true );
+		if ( false === $raw || strlen( $raw ) <= 48 ) {
+			return '';
+		}
+		$key = hash( 'sha256', 'gemini_avatar_smtp|' . ( defined( 'SECURE_AUTH_KEY' ) ? SECURE_AUTH_KEY : '' ) . ( defined( 'AUTH_SALT' ) ? AUTH_SALT : ABSPATH ), true );
+		$iv  = substr( $raw, 0, 16 );
+		$mac = substr( $raw, 16, 32 );
+		$ct  = substr( $raw, 48 );
+		if ( ! hash_equals( $mac, hash_hmac( 'sha256', $iv . $ct, $key, true ) ) ) {
+			return '';
+		}
+		$pt = openssl_decrypt( $ct, 'aes-256-cbc', $key, OPENSSL_RAW_DATA, $iv );
+		return false === $pt ? '' : $pt;
+	}
+
+	/**
+	 * Resolve effective SMTP configuration for B2B offer emails (wp-config constants > env > DB option).
+	 *
+	 * @return array
+	 */
+	public static function get_outreach_smtp_config() {
+		$all = self::get_all();
+
+		$host = '';
+		if ( defined( 'GEMINI_AVATAR_SMTP_HOST' ) && '' !== trim( (string) GEMINI_AVATAR_SMTP_HOST ) ) {
+			$host = trim( (string) GEMINI_AVATAR_SMTP_HOST );
+		} elseif ( getenv( 'GEMINI_AVATAR_SMTP_HOST' ) ) {
+			$host = trim( (string) getenv( 'GEMINI_AVATAR_SMTP_HOST' ) );
+		} else {
+			$host = trim( (string) ( $all['outreach_smtp_host'] ?? '' ) );
+		}
+
+		$port = (int) ( $all['outreach_smtp_port'] ?? 587 );
+		if ( defined( 'GEMINI_AVATAR_SMTP_PORT' ) && (int) GEMINI_AVATAR_SMTP_PORT > 0 ) {
+			$port = (int) GEMINI_AVATAR_SMTP_PORT;
+		} elseif ( getenv( 'GEMINI_AVATAR_SMTP_PORT' ) ) {
+			$port = (int) getenv( 'GEMINI_AVATAR_SMTP_PORT' );
+		}
+		$port = max( 1, min( 65535, $port ) );
+
+		$encryption = strtolower( trim( (string) ( $all['outreach_smtp_encryption'] ?? 'tls' ) ) );
+		if ( defined( 'GEMINI_AVATAR_SMTP_ENCRYPTION' ) ) {
+			$encryption = strtolower( trim( (string) GEMINI_AVATAR_SMTP_ENCRYPTION ) );
+		} elseif ( false !== getenv( 'GEMINI_AVATAR_SMTP_ENCRYPTION' ) && '' !== getenv( 'GEMINI_AVATAR_SMTP_ENCRYPTION' ) ) {
+			$encryption = strtolower( trim( (string) getenv( 'GEMINI_AVATAR_SMTP_ENCRYPTION' ) ) );
+		}
+		if ( ! in_array( $encryption, array( 'tls', 'ssl', 'none' ), true ) ) {
+			$encryption = 'tls';
+		}
+
+		$username = trim( (string) ( $all['outreach_smtp_username'] ?? '' ) );
+		if ( defined( 'GEMINI_AVATAR_SMTP_USER' ) && '' !== trim( (string) GEMINI_AVATAR_SMTP_USER ) ) {
+			$username = trim( (string) GEMINI_AVATAR_SMTP_USER );
+		} elseif ( getenv( 'GEMINI_AVATAR_SMTP_USER' ) ) {
+			$username = trim( (string) getenv( 'GEMINI_AVATAR_SMTP_USER' ) );
+		}
+
+		$password        = '';
+		$password_source = 'Ei asetettu';
+		if ( defined( 'GEMINI_AVATAR_SMTP_PASS' ) && '' !== (string) GEMINI_AVATAR_SMTP_PASS ) {
+			$password        = (string) GEMINI_AVATAR_SMTP_PASS;
+			$password_source = 'wp-config.php (GEMINI_AVATAR_SMTP_PASS)';
+		} elseif ( false !== getenv( 'GEMINI_AVATAR_SMTP_PASS' ) && '' !== (string) getenv( 'GEMINI_AVATAR_SMTP_PASS' ) ) {
+			$password        = (string) getenv( 'GEMINI_AVATAR_SMTP_PASS' );
+			$password_source = 'Ympäristömuuttuja (GEMINI_AVATAR_SMTP_PASS)';
+		} elseif ( ! empty( $all['outreach_smtp_password'] ) ) {
+			$password        = self::decrypt_secret( (string) $all['outreach_smtp_password'] );
+			$password_source = '' !== $password ? 'Tallennettu salattuna asetuksiin' : 'Ei asetettu';
+		}
+
+		$enabled = ! empty( $all['outreach_smtp_enabled'] );
+		if ( defined( 'GEMINI_AVATAR_SMTP_ENABLED' ) ) {
+			$enabled = (bool) GEMINI_AVATAR_SMTP_ENABLED;
+		} elseif ( '' !== $host && defined( 'GEMINI_AVATAR_SMTP_HOST' ) ) {
+			$enabled = true;
+		}
+
+		$auth = ! empty( $all['outreach_smtp_auth'] );
+		if ( defined( 'GEMINI_AVATAR_SMTP_AUTH' ) ) {
+			$auth = (bool) GEMINI_AVATAR_SMTP_AUTH;
+		}
+
+		return array(
+			'enabled'           => $enabled,
+			'host'              => $host,
+			'port'              => $port,
+			'encryption'        => $encryption,
+			'auth'              => $auth,
+			'username'          => $username,
+			'password'          => $password,
+			'has_password'      => ( '' !== $password ),
+			'password_source'   => $password_source,
+			'allow_self_signed' => ! empty( $all['outreach_smtp_allow_self_signed'] ),
+			'timeout'           => max( 5, min( 60, (int) ( $all['outreach_smtp_timeout'] ?? 20 ) ) ),
+		);
+	}
+
+	/**
+	 * Fetch live Affiliate Partners from WordPress CPT `partner_logo` (logo_group = 'affiliate')
+	 *
+	 * @param string $lang 'fi' | 'en' | 'ar'
+	 * @return array<int, array{id: int, title: string, category: string, url: string}>
+	 */
+	public static function get_live_affiliate_partners( $lang = 'fi' ) {
+		if ( ! function_exists( 'get_posts' ) ) {
+			return array();
+		}
+
+		$lang = in_array( $lang, array( 'fi', 'en', 'ar' ), true ) ? $lang : 'fi';
+		$posts = get_posts(
+			array(
+				'post_type'      => 'partner_logo',
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'orderby'        => 'menu_order',
+				'order'          => 'ASC',
+				'meta_query'     => array(
+					array(
+						'key'     => 'logo_group',
+						'value'   => 'affiliate',
+						'compare' => '=',
+					),
+				),
+			)
+		);
+
+		if ( empty( $posts ) || ! is_array( $posts ) ) {
+			return array();
+		}
+
+		$partners = array();
+		foreach ( $posts as $post ) {
+			$url = function_exists( 'get_field' )
+				? (string) get_field( 'logo_url', $post->ID )
+				: (string) get_post_meta( $post->ID, 'logo_url', true );
+			$url = trim( $url );
+			if ( '' === $url || ! preg_match( '#^https?://#i', $url ) ) {
+				continue;
+			}
+
+			$cat_field = 'partner_category_' . $lang;
+			$category  = function_exists( 'get_field' )
+				? (string) get_field( $cat_field, $post->ID )
+				: (string) get_post_meta( $post->ID, $cat_field, true );
+			if ( '' === trim( $category ) && 'fi' !== $lang ) {
+				$category = function_exists( 'get_field' )
+					? (string) get_field( 'partner_category_fi', $post->ID )
+					: (string) get_post_meta( $post->ID, 'partner_category_fi', true );
+			}
+
+			$partners[] = array(
+				'id'       => (int) $post->ID,
+				'title'    => sanitize_text_field( get_the_title( $post->ID ) ),
+				'category' => sanitize_text_field( $category ),
+				'url'      => esc_url_raw( $url ),
+			);
+		}
+
+		return $partners;
+	}
+
+	/**
+	 * Check whether a URL matches an active Affiliate Partner link stored in WordPress `partner_logo`.
+	 *
+	 * @param string $url
+	 * @return bool
+	 */
+	public static function is_allowed_affiliate_url( $url ) {
+		$url = trim( (string) $url );
+		if ( '' === $url || ! preg_match( '#^https?://#i', $url ) ) {
+			return false;
+		}
+		$norm_target = rtrim( $url, '/' );
+		foreach ( self::get_live_affiliate_partners( 'fi' ) as $partner ) {
+			if ( rtrim( (string) $partner['url'], '/' ) === $norm_target ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Build combined Affiliate Partners catalog text (live WordPress `partner_logo` links + editable settings fallback).
+	 *
+	 * @param string $lang 'fi' | 'en' | 'ar'
+	 * @return string
+	 */
+	public static function get_affiliate_catalog_text( $lang = 'fi' ) {
+		$live_partners = self::get_live_affiliate_partners( $lang );
+		$custom_text   = trim( (string) self::get( 'outreach_catalog_affiliate', '' ) );
+
+		if ( ! empty( $live_partners ) ) {
+			$header = ( 'en' === $lang )
+				? "AFFILIATE PARTNERS (https://www.i4ware.fi/yritys/kumppanuudet/ — live verified affiliate links from i4ware Software, no extra cost to buyer):"
+				: ( ( 'ar' === $lang )
+					? "الشركاء التابعون (https://www.i4ware.fi/yritys/kumppanuudet/ — روابط الشراكة الرسمية من i4ware Software دون أي تكلفة إضافية):"
+					: "AFFILIATE-KUMPPANIT (https://www.i4ware.fi/yritys/kumppanuudet/ – live-kumppanuuslinkit WordPressistä, ei lisäkuluja ostajalle):" );
+
+			$lines = array( $header );
+			foreach ( $live_partners as $p ) {
+				$cat_part = '' !== $p['category'] ? ' — ' . $p['category'] : '';
+				$lines[]  = '- ' . $p['title'] . $cat_part . ' | Osta / Tutustu: ' . $p['url'];
+			}
+			$lines[] = ( 'en' === $lang )
+				? 'Disclosure: Some links are affiliate links; i4ware Software may receive a commission at no additional cost to the customer.'
+				: 'Huom: Linkit ovat kumppanuuslinkkejä (affiliate-linkkejä), joista i4ware Software voi saada komission ilman asiakkaalle aiheutuvia lisäkuluja.';
+
+			return implode( "\n", $lines );
+		}
+
+		return $custom_text;
+	}
+
+	/**
+	 * Fetch live Technology / Main Partners from WordPress CPT `partner_logo` (excluding `affiliate`).
+	 *
+	 * @param string $lang 'fi' | 'en' | 'ar'
+	 * @return array<int, array{id: int, title: string, url: string}>
+	 */
+	public static function get_live_technology_partners( $lang = 'fi' ) {
+		if ( ! function_exists( 'get_posts' ) ) {
+			return array();
+		}
+
+		$posts = get_posts(
+			array(
+				'post_type'      => 'partner_logo',
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'orderby'        => 'menu_order',
+				'order'          => 'ASC',
+				'meta_query'     => array(
+					'relation' => 'OR',
+					array(
+						'key'     => 'logo_group',
+						'value'   => 'affiliate',
+						'compare' => '!=',
+					),
+					array(
+						'key'     => 'logo_group',
+						'compare' => 'NOT EXISTS',
+					),
+				),
+			)
+		);
+
+		if ( empty( $posts ) || ! is_array( $posts ) ) {
+			return array();
+		}
+
+		$partners = array();
+		foreach ( $posts as $post ) {
+			$title = sanitize_text_field( get_the_title( $post->ID ) );
+			if ( '' === $title ) {
+				continue;
+			}
+			$url = function_exists( 'get_field' )
+				? (string) get_field( 'logo_url', $post->ID )
+				: (string) get_post_meta( $post->ID, 'logo_url', true );
+			$partners[] = array(
+				'id'    => (int) $post->ID,
+				'title' => $title,
+				'url'   => esc_url_raw( trim( $url ) ),
+			);
+		}
+		return $partners;
+	}
+
+	/**
+	 * Fetch live Customer References from WordPress CPT `customer_logo`.
+	 *
+	 * @param string $lang 'fi' | 'en' | 'ar'
+	 * @return array<int, array{id: int, title: string, use_case: string, url: string}>
+	 */
+	public static function get_live_customers( $lang = 'fi' ) {
+		if ( ! function_exists( 'get_posts' ) ) {
+			return array();
+		}
+
+		$lang  = in_array( $lang, array( 'fi', 'en', 'ar' ), true ) ? $lang : 'fi';
+		$posts = get_posts(
+			array(
+				'post_type'      => 'customer_logo',
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'orderby'        => 'menu_order',
+				'order'          => 'ASC',
+			)
+		);
+
+		if ( empty( $posts ) || ! is_array( $posts ) ) {
+			return array();
+		}
+
+		$customers = array();
+		foreach ( $posts as $post ) {
+			$title = sanitize_text_field( get_the_title( $post->ID ) );
+			if ( '' === $title ) {
+				continue;
+			}
+			$uc_field = 'use_case_' . $lang;
+			$use_case = function_exists( 'get_field' )
+				? (string) get_field( $uc_field, $post->ID )
+				: (string) get_post_meta( $post->ID, $uc_field, true );
+			if ( '' === trim( $use_case ) && 'fi' !== $lang ) {
+				$use_case = function_exists( 'get_field' )
+					? (string) get_field( 'use_case_fi', $post->ID )
+					: (string) get_post_meta( $post->ID, 'use_case_fi', true );
+			}
+			$url = function_exists( 'get_field' )
+				? (string) get_field( 'customer_url', $post->ID )
+				: (string) get_post_meta( $post->ID, 'customer_url', true );
+
+			$customers[] = array(
+				'id'       => (int) $post->ID,
+				'title'    => $title,
+				'use_case' => sanitize_textarea_field( wp_strip_all_tags( $use_case ) ),
+				'url'      => esc_url_raw( trim( $url ) ),
+			);
+		}
+		return $customers;
+	}
+
+	/**
+	 * Build combined Partnerships & Customers summary text for Knowledge Base and B2B Outreach context.
+	 *
+	 * @param string $lang 'fi' | 'en' | 'ar'
+	 * @return string
+	 */
+	public static function get_partnerships_and_customers_text( $lang = 'fi' ) {
+		$tech_partners = self::get_live_technology_partners( $lang );
+		$customers     = self::get_live_customers( $lang );
+
+		$lines   = array();
+		$lines[] = 'KUMPPANUUDET (https://www.i4ware.fi/yritys/kumppanuudet/):';
+		$lines[] = '- i4ware Softwaren teknologiakumppaneihin kuuluu Red Hat, Inc. (Raleigh, Pohjois-Carolina, USA — Red Hat Technology Partner).';
+		if ( ! empty( $tech_partners ) ) {
+			$names = array();
+			foreach ( $tech_partners as $tp ) {
+				$names[] = $tp['title'];
+			}
+			$lines[] = '- Muut kumppanit sivustolta: ' . implode( ', ', array_unique( $names ) ) . '.';
+		}
+		$lines[] = '- Samalla sivulla (https://www.i4ware.fi/yritys/kumppanuudet/) esitellään myös kaikki i4ware Softwaren Affiliate-kumppanit.';
+		$lines[] = '';
+		$lines[] = 'ASIAKKAAT JA REFERENSSIT (https://www.i4ware.fi/yritys/asiakkaat/):';
+		if ( ! empty( $customers ) ) {
+			foreach ( $customers as $c ) {
+				$desc    = '' !== $c['use_case'] ? ' — ' . $c['use_case'] : '';
+				$lines[] = '- ' . $c['title'] . $desc;
+			}
+		} else {
+			$lines[] = '- Tutustu i4ware Softwaren asiakkaisiin ja referensseihin sivulla: https://www.i4ware.fi/yritys/asiakkaat/';
+		}
+
+		return implode( "\n", $lines );
 	}
 
 	/**

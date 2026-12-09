@@ -189,6 +189,7 @@ class Gemini_Avatar_Public {
 		wp_localize_script( 'gemini-avatar-widget-js', 'geminiAvatarConfig', array(
 			'apiUrl'         => esc_url_raw( rest_url( 'gemini-avatar/v1/chat' ) ),
 			'ttsUrl'         => esc_url_raw( rest_url( 'gemini-avatar/v1/tts' ) ),
+			'offerApiBase'   => esc_url_raw( rest_url( 'gemini-avatar/v1/offer/' ) ),
 			'nonce'          => wp_create_nonce( 'wp_rest' ),
 			'assistantName'  => esc_html( $settings['assistant_name'] ),
 			'greeting'       => esc_html( $greeting ),
@@ -196,8 +197,20 @@ class Gemini_Avatar_Public {
 			'languages'      => $i18n_languages,
 			'avatarType'     => esc_attr( $settings['avatar_type'] ),
 			'avatarImageUrl' => esc_url( $settings['avatar_image_url'] ),
+			'voiceAvatars'   => array(
+				'darth_vader'                => esc_url( Gemini_Avatar_Settings::get_voice_avatar_url( 'darth_vader' ) ),
+				'emperor_palpatine'          => esc_url( Gemini_Avatar_Settings::get_voice_avatar_url( 'emperor_palpatine' ) ),
+				'mark_cash_emperor_hamliton' => esc_url( Gemini_Avatar_Settings::get_voice_avatar_url( 'mark_cash_emperor_hamliton' ) ),
+			),
 			'enableSpeech'   => (bool) $settings['enable_speech'],
 			'enableVoiceIn'  => (bool) $settings['enable_voice_input'],
+			'ttsProvider'    => esc_attr( $settings['tts_provider'] ?? 'fish_audio' ),
+			'defaultVoice'   => esc_attr( $settings['fish_voice_preset'] ?? 'darth_vader' ),
+			'voices'         => array(
+				'darth_vader'                => 'Darth Vader',
+				'emperor_palpatine'          => 'Emperor Palpatine',
+				'mark_cash_emperor_hamliton' => 'MARK Cash Emperor HAMLITON',
+			),
 			'maxChars'       => absint( $settings['max_input_chars'] ),
 			'privacyNotice'  => esc_html( $settings['privacy_notice'] ),
 			'privacyUrl'     => esc_url( $settings['privacy_policy_url'] ),

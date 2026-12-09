@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="bgPalp" cx="50%" cy="45%" r="62%">
+      <stop offset="0%" stop-color="#2e1065"/>
+      <stop offset="55%" stop-color="#120926"/>
+      <stop offset="100%" stop-color="#05060f"/>
+    </radialGradient>
+    <linearGradient id="cloakGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b2e"/>
+      <stop offset="55%" stop-color="#0d0b17"/>
+      <stop offset="100%" stop-color="#05050a"/>
+    </linearGradient>
+    <filter id="lightningGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="sithEyeGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="256" height="256" fill="url(#bgPalp)"/>
+
+  <!-- Force Lightning Arcs -->
+  <g stroke="#60a5fa" stroke-width="2.2" fill="none" filter="url(#lightningGlow)" opacity="0.85">
+    <polyline points="18,64 42,82 34,98 62,116"/>
+    <polyline points="238,58 210,80 220,96 192,118"/>
+    <polyline points="28,196 54,178 48,162 72,150" stroke="#a855f7"/>
+    <polyline points="228,196 202,178 208,162 184,150" stroke="#a855f7"/>
+  </g>
+
+  <!-- Robes / Shoulders -->
+  <path d="M18 256 C26 200 64 176 128 176 C192 176 230 200 238 256 Z" fill="url(#cloakGrad)" stroke="#7c3aed" stroke-opacity="0.45" stroke-width="2"/>
+  <path d="M84 182 L128 248 L172 182" fill="none" stroke="#4c1d95" stroke-width="2.5" opacity="0.7"/>
+
+  <!-- Deep Sith Hood -->
+  <path d="M128 26 C72 26 42 74 44 148 L52 198 L204 198 L212 148 C214 74 184 26 128 26 Z" fill="url(#cloakGrad)" stroke="#a855f7" stroke-opacity="0.55" stroke-width="2.2"/>
+
+  <!-- Hood Inner Shadow Cavity -->
+  <path d="M128 54 C88 54 68 92 70 144 C72 178 96 198 128 198 C160 198 184 178 186 144 C188 92 168 54 128 54 Z" fill="#04040a"/>
+
+  <!-- Shadowed Face Silhouette -->
+  <path d="M90 128 C90 100 106 86 128 86 C150 86 166 100 166 128 C166 158 148 182 128 184 C108 182 90 158 90 128 Z" fill="#1b1826" opacity="0.75"/>
+  <!-- Brow Shadow & Wrinkle Lines -->
+  <path d="M96 112 Q128 122 160 112" fill="none" stroke="#090712" stroke-width="5" stroke-linecap="round"/>
+  <path d="M104 146 Q110 156 114 166" fill="none" stroke="#090712" stroke-width="2" opacity="0.7"/>
+  <path d="M152 146 Q146 156 142 166" fill="none" stroke="#090712" stroke-width="2" opacity="0.7"/>
+
+  <!-- Glowing Sith Yellow/Amber Eyes -->
+  <g filter="url(#sithEyeGlow)">
+    <ellipse cx="109" cy="124" rx="9" ry="4.5" fill="#facc15"/>
+    <circle cx="109" cy="124" r="2.2" fill="#dc2626"/>
+    <ellipse cx="147" cy="124" rx="9" ry="4.5" fill="#facc15"/>
+    <circle cx="147" cy="124" r="2.2" fill="#dc2626"/>
+  </g>
+
+  <!-- Subtle Sinister Smirk -->
+  <path d="M110 162 Q128 170 146 162" fill="none" stroke="#94a3b8" stroke-opacity="0.55" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Cloak Clasp -->
+  <circle cx="128" cy="212" r="7" fill="#1e1b4b" stroke="#a855f7" stroke-width="1.8"/>
+</svg>

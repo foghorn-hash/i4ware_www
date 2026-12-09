@@ -46,6 +46,16 @@ class Gemini_Avatar_Knowledge_Base {
 			$chunks[] = $comm_c;
 		}
 
+		// 3b. Live Affiliate Partners, Technology Partnerships & Customer References Chunks
+		$affiliate_chunks = self::build_affiliate_chunks( $home_url );
+		foreach ( $affiliate_chunks as $aff_c ) {
+			$chunks[] = $aff_c;
+		}
+		$partner_customer_chunks = self::build_partnerships_and_customers_chunks( $home_url );
+		foreach ( $partner_customer_chunks as $pc_c ) {
+			$chunks[] = $pc_c;
+		}
+
 		// 3. Extra Approved Knowledge from Settings
 		$extra = trim( (string) $settings['approved_extra_knowledge'] );
 		if ( ! empty( $extra ) ) {
@@ -93,6 +103,107 @@ class Gemini_Avatar_Knowledge_Base {
 		update_option( self::INDEX_OPTION, $chunks, false );
 		update_option( self::INDEX_TIME_OPTION, current_time( 'mysql' ), false );
 
+		return $chunks;
+	}
+
+	/**
+	 * Build multilingual Affiliate Partners knowledge base chunks from live `partner_logo` CPT + catalog.
+	 *
+	 * @param string $home_url
+	 * @return array
+	 */
+	public static function build_affiliate_chunks( $home_url ) {
+		$chunks = array();
+		foreach ( array( 'fi', 'en', 'ar' ) as $lang ) {
+			$catalog = Gemini_Avatar_Settings::get_affiliate_catalog_text( $lang );
+			if ( empty( $catalog ) ) {
+				continue;
+			}
+			$title = ( 'en' === $lang )
+				? 'i4ware Software - Affiliate Partners & Recommended B2B Software'
+				: ( ( 'ar' === $lang )
+					? 'i4ware Software - الشركاء التابعون والبرمجيات الموصى بها'
+					: 'i4ware Software - Affiliate-kumppanit ja suositellut B2B-ohjelmistot' );
+			$chunks[] = array(
+				'id'       => 'affiliate_partners_' . $lang,
+				'lang'     => $lang,
+				'title'    => $title,
+				'category' => 'Affiliate-kumppanit',
+				'url'      => 'https://www.i4ware.fi/yritys/kumppanuudet/',
+				'content'  => $catalog,
+				'tokens'   => self::tokenize( $title . ' kumppanuudet affiliate kumppanit partners Weave DataForSEO ShopRaise PrintSage Amplemarket LearnWorlds Uniqode Runpod Capsule Transpond Apollo Buddy Punch MRPeasy Deel Unleashed Trainual Payoneer KrispCall Eleven Labs ' . $catalog ),
+			);
+		}
+		return $chunks;
+	}
+
+	/**
+	 * Build multilingual Partnerships (kumppanuudet) and Customers (asiakkaat) knowledge base chunks.
+	 *
+	 * @param string $home_url
+	 * @return array
+	 */
+	public static function build_partnerships_and_customers_chunks( $home_url ) {
+		$chunks = array();
+		foreach ( array( 'fi', 'en', 'ar' ) as $lang ) {
+			$tech_partners = Gemini_Avatar_Settings::get_live_technology_partners( $lang );
+			$customers     = Gemini_Avatar_Settings::get_live_customers( $lang );
+
+			$p_title = ( 'en' === $lang )
+				? 'i4ware Software - Partnerships & Technology Partners'
+				: ( ( 'ar' === $lang )
+					? 'i4ware Software - الشراكات وشركاء التكنولوجيا'
+					: 'i4ware Software - Kumppanuudet ja teknologiakumppanit' );
+
+			$p_lines = array(
+				'Kumppanuudet-sivu: https://www.i4ware.fi/yritys/kumppanuudet/',
+				'i4ware Softwaren teknologiakumppaneihin kuuluu Red Hat, Inc., jonka pääkonttori sijaitsee Raleighissa Pohjois-Carolinassa Yhdysvalloissa. i4ware toimii Red Hat Technology Partner -kumppanina.',
+			);
+			if ( ! empty( $tech_partners ) ) {
+				foreach ( $tech_partners as $tp ) {
+					$p_lines[] = '- ' . $tp['title'] . ( ! empty( $tp['url'] ) ? ' (' . $tp['url'] . ')' : '' );
+				}
+			}
+			$p_content = implode( "\n", $p_lines );
+			$chunks[]  = array(
+				'id'       => 'partnerships_' . $lang,
+				'lang'     => $lang,
+				'title'    => $p_title,
+				'category' => 'Kumppanuudet',
+				'url'      => 'https://www.i4ware.fi/yritys/kumppanuudet/',
+				'content'  => $p_content,
+				'tokens'   => self::tokenize( $p_title . ' kumppanuudet kumppanit partnerships technology partner red hat affiliate ' . $p_content ),
+			);
+
+			$c_title = ( 'en' === $lang )
+				? 'i4ware Software - Customers & References'
+				: ( ( 'ar' === $lang )
+					? 'i4ware Software - العملاء والمراجع'
+					: 'i4ware Software - Asiakkaat ja referenssit' );
+
+			$c_lines = array(
+				'Asiakkaat-sivu: https://www.i4ware.fi/yritys/asiakkaat/',
+			);
+			if ( ! empty( $customers ) ) {
+				foreach ( $customers as $c ) {
+					$c_lines[] = '- ' . $c['title']
+						. ( ! empty( $c['use_case'] ) ? ': ' . $c['use_case'] : '' )
+						. ( ! empty( $c['url'] ) ? ' (' . $c['url'] . ')' : '' );
+				}
+			} else {
+				$c_lines[] = 'Katso i4ware Softwaren asiakkaat ja referenssit sivulta https://www.i4ware.fi/yritys/asiakkaat/.';
+			}
+			$c_content = implode( "\n", $c_lines );
+			$chunks[]  = array(
+				'id'       => 'customers_' . $lang,
+				'lang'     => $lang,
+				'title'    => $c_title,
+				'category' => 'Asiakkaat',
+				'url'      => 'https://www.i4ware.fi/yritys/asiakkaat/',
+				'content'  => $c_content,
+				'tokens'   => self::tokenize( $c_title . ' asiakkaat asiakas referenssit customers clients case studies ' . $c_content ),
+			);
+		}
 		return $chunks;
 	}
 

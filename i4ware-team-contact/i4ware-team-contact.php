@@ -372,8 +372,8 @@ add_shortcode('i4ware_team', function() {
             <div class="team-member">
                 <img src="<?php echo esc_url(get_theme_mod('i4ware_team_img', plugin_dir_url(__FILE__).'assets/matti.jpg')); ?>" alt="Matti Kiviharju" />
                 <h3><?php echo esc_html(get_theme_mod("i4ware_team_name_$lang", 'Matti Kiviharju, Specialization in IT/ICT and BBA')); ?></h3>
-                <p><strong><?php echo esc_html(get_theme_mod("i4ware_team_title_$lang", 'Entrepreneur, Founder, and Expert Full-Stack Developer and Architect')); ?></strong></p>
-                <p><?php echo nl2br(esc_html(get_theme_mod("i4ware_team_bio_$lang", 'Matti Kiviharju is an experienced software architect and Full-Stack developer...'))); ?></p>
+                <p class="team-member-position"><strong><?php echo esc_html(get_theme_mod("i4ware_team_title_$lang", 'Entrepreneur, Founder, and Expert Full-Stack Developer and Architect')); ?></strong></p>
+                <div class="team-member-bio"><?php echo i4ware_format_team_bio_html(get_theme_mod("i4ware_team_bio_$lang", 'Matti Kiviharju is an experienced software architect and Full-Stack developer...')); ?></div>
                 
                 <div class="team-member-contact">
                     <?php
@@ -622,6 +622,26 @@ add_action('acf/init', function() {
     }
 });
 
+function i4ware_format_team_bio_html($raw) {
+    $text = (string) $raw;
+    // Decode HTML entities stored by Gutenberg/Visual Editor (e.g. &lt;strong&gt; or double-encoded &amp;lt;strong&amp;gt;)
+    for ($i = 0; $i < 2; $i++) {
+        $decoded = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        if ($decoded === $text) {
+            break;
+        }
+        $text = $decoded;
+    }
+    // Render Gutenberg blocks if present, normalize paragraphs, and strictly sanitize HTML with wp_kses_post
+    if (function_exists('do_blocks') && false !== strpos($text, '<!-- wp:')) {
+        $text = do_blocks($text);
+    }
+    if (function_exists('wpautop') && false === stripos($text, '<p')) {
+        $text = wpautop($text);
+    }
+    return wp_kses_post($text);
+}
+
 // Shortcode to display list of team members
 add_shortcode('i4ware_team_members', function() {
     $lang = function_exists('pll_current_language') ? pll_current_language() : 'fi';
@@ -660,9 +680,9 @@ add_shortcode('i4ware_team_members', function() {
                     <img src="<?php echo esc_url($image_url); ?>" alt="<?php the_title_attribute(); ?>" />
                     <h3><?php the_title(); ?></h3>
                     <?php if ($position) : ?>
-                        <p><strong><?php echo esc_html($position); ?></strong></p>
+                        <p class="team-member-position"><strong><?php echo esc_html($position); ?></strong></p>
                     <?php endif; ?>
-                    <p><?php echo nl2br(esc_html(get_the_content())); ?></p>
+                    <div class="team-member-bio"><?php echo i4ware_format_team_bio_html(get_the_content()); ?></div>
                     
                     <div class="team-member-contact">
                         <?php if ($linkedin) : ?>

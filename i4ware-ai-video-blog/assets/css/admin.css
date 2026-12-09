@@ -1,0 +1,114 @@
+/* i4ware AI Video Blog — Admin Styles */
+.i4aivb-wrap {
+	max-width: 1120px;
+}
+
+.i4aivb-card {
+	background: #ffffff;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	padding: 20px 24px;
+	margin: 18px 0;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.i4aivb-card h2 {
+	margin-top: 0;
+	padding-bottom: 10px;
+	border-bottom: 1px solid #f0f0f1;
+}
+
+.i4aivb-card-success {
+	border-left: 4px solid #00a32a;
+}
+
+.i4aivb-sim-banner {
+	border-left-width: 4px;
+	background: #fff8e5;
+}
+
+.i4aivb-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	font-size: 11px;
+	font-weight: 600;
+	border-radius: 3px;
+	background: #f0f0f1;
+	color: #2c3338;
+	vertical-align: middle;
+	margin-left: 6px;
+}
+
+.i4aivb-badge-sim {
+	background: #dba617;
+	color: #1d2327;
+}
+
+.i4aivb-badge-ok {
+	background: #d7f3df;
+	color: #005c12;
+}
+
+.i4aivb-badge-err {
+	background: #facfd2;
+	color: #8a0009;
+}
+
+.i4aivb-status {
+	display: inline-block;
+	padding: 3px 9px;
+	font-size: 12px;
+	font-weight: 600;
+	border-radius: 3px;
+	background: #e5f5fa;
+	color: #005177;
+	vertical-align: middle;
+}
+
+.i4aivb-status-awaiting_script_approval,
+.i4aivb-status-awaiting_video_approval {
+	background: #fcf3cf;
+	color: #7d5a00;
+}
+
+.i4aivb-status-completed {
+	background: #d7f3df;
+	color: #005c12;
+}
+
+.i4aivb-status-failed,
+.i4aivb-status-merge_failed {
+	background: #facfd2;
+	color: #8a0009;
+}
+
+.i4aivb-clip-box {
+	border: 1px solid #dcdcde;
+	border-left: 4px solid #2271b1;
+	background: #f9f9fb;
+	padding: 14px 18px;
+	margin-bottom: 14px;
+}
+
+.i4aivb-clip-box h4 {
+	margin: 0 0 10px 0;
+}
+
+.i4aivb-img-preview img {
+	max-width: 240px;
+	height: auto;
+	border: 1px solid #dcdcde;
+	margin-bottom: 8px;
+	display: block;
+}
+
+.i4aivb-actions-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.i4aivb-video-box {
+	margin: 12px 0;
+}

@@ -30,6 +30,7 @@ class Gemini_Avatar_Assistant {
 
 		// Admin interface
 		if ( is_admin() ) {
+			add_action( 'admin_init', array( 'Gemini_Avatar_Outreach_DB', 'ensure_table' ) );
 			Gemini_Avatar_Admin::get_instance();
 		}
 
@@ -72,6 +73,9 @@ class Gemini_Avatar_Assistant {
 
 		// Build initial knowledge index
 		Gemini_Avatar_Knowledge_Base::build_index();
+
+		// Ensure B2B outreach & tailored offers table exists
+		Gemini_Avatar_Outreach_DB::ensure_table();
 	}
 
 	/**

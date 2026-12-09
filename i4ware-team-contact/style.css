@@ -171,12 +171,19 @@
     margin-bottom: 16px;
 }
 
-.team-member p strong {
+.team-member p.team-member-position strong {
     color: #a855f7;
     font-size: 15px;
     font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
+}
+
+.team-member .team-member-bio strong {
+    color: #f8fafc;
+    font-weight: 700;
+    letter-spacing: normal;
+    text-transform: none;
 }
 
 .team-member-contact {
@@ -308,12 +315,19 @@
     margin-bottom: 16px;
 }
 
-.team-member-card p strong {
+.team-member-card p.team-member-position strong {
     color: #a855f7;
     font-size: 14px;
     font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
+}
+
+.team-member-card .team-member-bio strong {
+    color: #f8fafc;
+    font-weight: 700;
+    letter-spacing: normal;
+    text-transform: none;
 }
 
 /* Responsiveness */

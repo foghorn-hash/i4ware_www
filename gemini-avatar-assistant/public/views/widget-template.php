@@ -9,9 +9,15 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
+$tts_provider = !empty($settings['tts_provider']) ? $settings['tts_provider'] : 'fish_audio';
+$active_voice = !empty($settings['fish_voice_preset']) ? $settings['fish_voice_preset'] : 'darth_vader';
+// Always keep the original photo (NOT Darth Vader or Palpatine) in the top header & floating launcher
 $avatar_url = !empty($settings['avatar_image_url']) ? $settings['avatar_image_url'] : '';
 $avatar_type = !empty($settings['avatar_type']) ? $settings['avatar_type'] : 'photo';
 $current_lang = Gemini_Avatar_Public::get_current_language();
+$voice_theme_class = ('fish_audio' === $tts_provider)
+	? (('emperor_palpatine' === $active_voice) ? 'theme-palpatine' : (('mark_cash_emperor_hamliton' === $active_voice) ? 'theme-mark-cash' : 'theme-vader'))
+	: '';
 
 $state_text = 'Valmiina';
 if ('ar' === $current_lang) {
@@ -21,7 +27,7 @@ if ('ar' === $current_lang) {
 }
 ?>
 
-<div id="gemini-avatar-widget" class="gemini-avatar-widget" role="complementary"
+<div id="gemini-avatar-widget" class="gemini-avatar-widget <?php echo esc_attr($voice_theme_class); ?>" role="complementary"
 	aria-label="<?php echo esc_attr($settings['assistant_name']); ?>">
 
 	<!-- FLOATING LAUNCHER BUTTON -->
@@ -108,6 +114,23 @@ if ('ar' === $current_lang) {
 						title="العربية" aria-label="العربية">AR</button>
 				</div>
 
+				<?php if ( 'fish_audio' === ( $settings['tts_provider'] ?? 'fish_audio' ) ) :
+					$active_voice = $settings['fish_voice_preset'] ?? 'darth_vader';
+				?>
+				<!-- Fish Audio Voice Switcher (Darth Vader / Emperor Palpatine / MARK Cash Emperor HAMLITON) -->
+				<div class="gemini-voice-selector" id="gemini-voice-selector" role="group" aria-label="Valitse Fish Audio -ääni">
+					<button type="button"
+						class="gemini-voice-pill <?php echo ( 'darth_vader' === $active_voice ) ? 'active' : ''; ?>"
+						data-voice="darth_vader" title="Fish Audio: Darth Vader">Vader</button>
+					<button type="button"
+						class="gemini-voice-pill <?php echo ( 'emperor_palpatine' === $active_voice ) ? 'active' : ''; ?>"
+						data-voice="emperor_palpatine" title="Fish Audio: Emperor Palpatine">Palpatine</button>
+					<button type="button"
+						class="gemini-voice-pill <?php echo ( 'mark_cash_emperor_hamliton' === $active_voice ) ? 'active' : ''; ?>"
+						data-voice="mark_cash_emperor_hamliton" title="Fish Audio: MARK Cash Emperor HAMLITON">Mark</button>
+				</div>
+				<?php endif; ?>
+
 				<!-- Sound Toggle Button -->
 				<button type="button" id="gemini-btn-sound" class="gemini-header-btn sound-on" title="Puhe päällä"
 					aria-label="Kytke puhesynteesi">
@@ -140,7 +163,163 @@ if ('ar' === $current_lang) {
 		<div class="gemini-avatar-stage" aria-label="Avatar-animaatio">
 			<div class="gemini-stage-visualizer" id="gemini-stage-visualizer">
 
-				<?php if ('svg' === $avatar_type): ?>
+				<?php if ('fish_audio' === $tts_provider): ?>
+					<!-- ANIMATED DARTH VADER & EMPEROR PALPATINE AI AVATAR STAGE -->
+					<div class="gemini-photo-avatar-portal gemini-sith-portal" id="gemini-photo-avatar-portal">
+						<div class="gemini-portal-ring ring-outer" id="gemini-portal-ring-outer"></div>
+						<div class="gemini-portal-ring ring-inner" id="gemini-portal-ring-inner"></div>
+						<div class="gemini-portal-photo-wrap gemini-sith-stage-wrap">
+
+							<!-- ANIMATED DARTH VADER SVG AVATAR -->
+							<div id="gemini-animated-vader" class="gemini-animated-character <?php echo ('darth_vader' === $active_voice) ? 'is-active' : ''; ?>" aria-label="Darth Vader AI Avatar">
+								<svg viewBox="0 0 256 256" class="gemini-sith-svg" xmlns="http://www.w3.org/2000/svg">
+									<defs>
+										<radialGradient id="stageBgVader" cx="50%" cy="45%" r="60%">
+											<stop offset="0%" stop-color="#450a18"/>
+											<stop offset="55%" stop-color="#14060c"/>
+											<stop offset="100%" stop-color="#05070e"/>
+										</radialGradient>
+										<linearGradient id="stageVaderHelmet" x1="0%" y1="0%" x2="100%" y2="100%">
+											<stop offset="0%" stop-color="#2c3447"/>
+											<stop offset="48%" stop-color="#111521"/>
+											<stop offset="100%" stop-color="#05070d"/>
+										</linearGradient>
+									</defs>
+									<rect width="256" height="256" fill="url(#stageBgVader)"/>
+
+									<!-- Breathing Shoulders & Chest Control Box -->
+									<g class="vader-body-breathe">
+										<path d="M22 256 C28 206 66 184 128 184 C190 184 228 206 234 256 Z" fill="#090b12" stroke="#ef4444" stroke-opacity="0.4" stroke-width="2"/>
+										<path d="M84 196 L128 232 L172 196 L160 256 L96 256 Z" fill="#131826"/>
+										<rect x="108" y="214" width="40" height="26" rx="4" fill="#0b0f19" stroke="#334155" stroke-width="1.5"/>
+										<rect class="vader-led led-red" x="114" y="220" width="8" height="6" rx="1" fill="#ef4444"/>
+										<rect class="vader-led led-blue" x="125" y="220" width="8" height="6" rx="1" fill="#38bdf8"/>
+										<rect class="vader-led led-green" x="136" y="220" width="6" height="6" rx="1" fill="#22c55e"/>
+										<rect x="114" y="230" width="28" height="4" rx="1" fill="#475569"/>
+									</g>
+
+									<!-- Animated Helmet Head Group -->
+									<g id="vader-head-group" class="vader-head-group">
+										<path d="M128 30 C76 30 52 70 48 128 L34 176 C32 184 40 192 52 192 L78 190 L178 190 L204 192 C216 192 224 184 222 176 L208 128 C204 70 180 30 128 30 Z" fill="url(#stageVaderHelmet)" stroke="#ef4444" stroke-opacity="0.75" stroke-width="2.4"/>
+										<path d="M128 32 L128 118" stroke="#475569" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+										<path d="M74 70 C84 50 104 42 120 40" fill="none" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="4" stroke-linecap="round"/>
+
+										<!-- Brow Ridge -->
+										<path d="M68 114 Q128 96 188 114 L182 124 Q128 108 74 124 Z" fill="#070910" stroke="#334155" stroke-width="1.2"/>
+
+										<!-- Glowing Visor Lenses -->
+										<path d="M78 122 Q100 116 118 126 Q104 142 82 138 Z" fill="#04050a" stroke="#ef4444" stroke-opacity="0.75" stroke-width="1.6"/>
+										<path d="M178 122 Q156 116 138 126 Q152 142 174 138 Z" fill="#04050a" stroke="#ef4444" stroke-opacity="0.75" stroke-width="1.6"/>
+										<ellipse class="vader-lens-glow" cx="96" cy="128" rx="7" ry="2.6" fill="#ff2e4c"/>
+										<ellipse class="vader-lens-glow" cx="160" cy="128" rx="7" ry="2.6" fill="#ff2e4c"/>
+
+										<!-- Audio-Reactive Triangular Respirator Grille -->
+										<path d="M128 134 L94 182 L162 182 Z" fill="#0b0f18" stroke="#475569" stroke-width="2"/>
+										<line class="vader-vocoder-bar" data-bar="0" x1="108" y1="164" x2="105" y2="180" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+										<line class="vader-vocoder-bar" data-bar="1" x1="118" y1="152" x2="115" y2="180" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round"/>
+										<line class="vader-vocoder-bar" data-bar="2" x1="128" y1="142" x2="128" y2="180" stroke="#cbd5e1" stroke-width="3.6" stroke-linecap="round"/>
+										<line class="vader-vocoder-bar" data-bar="3" x1="138" y1="152" x2="141" y2="180" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round"/>
+										<line class="vader-vocoder-bar" data-bar="4" x1="148" y1="164" x2="151" y2="180" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+
+										<!-- Side Breathing Pods -->
+										<circle class="vader-breath-pod" cx="88" cy="178" r="8" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
+										<circle class="vader-breath-pod" cx="168" cy="178" r="8" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
+									</g>
+								</svg>
+							</div>
+
+							<!-- ANIMATED EMPEROR PALPATINE SVG AVATAR -->
+							<div id="gemini-animated-palpatine" class="gemini-animated-character <?php echo ('emperor_palpatine' === $active_voice) ? 'is-active' : ''; ?>" aria-label="Emperor Palpatine AI Avatar">
+								<svg viewBox="0 0 256 256" class="gemini-sith-svg" xmlns="http://www.w3.org/2000/svg">
+									<defs>
+										<radialGradient id="stageBgPalp" cx="50%" cy="45%" r="62%">
+											<stop offset="0%" stop-color="#3b0764"/>
+											<stop offset="55%" stop-color="#120926"/>
+											<stop offset="100%" stop-color="#05060f"/>
+										</radialGradient>
+										<linearGradient id="stageCloakGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+											<stop offset="0%" stop-color="#231f36"/>
+											<stop offset="55%" stop-color="#0d0b17"/>
+											<stop offset="100%" stop-color="#05050a"/>
+										</linearGradient>
+									</defs>
+									<rect width="256" height="256" fill="url(#stageBgPalp)"/>
+
+									<!-- Animated Force Lightning Arcs -->
+									<g id="palpatine-lightning-group" class="palpatine-lightning-group" fill="none" stroke-linecap="round" stroke-linejoin="round">
+										<polyline class="palpatine-lightning bolt-1" points="14,56 42,78 32,96 62,116" stroke="#60a5fa" stroke-width="2.6"/>
+										<polyline class="palpatine-lightning bolt-2" points="242,52 212,76 222,94 192,116" stroke="#60a5fa" stroke-width="2.6"/>
+										<polyline class="palpatine-lightning bolt-3" points="22,198 52,178 44,160 72,148" stroke="#c084fc" stroke-width="2.4"/>
+										<polyline class="palpatine-lightning bolt-4" points="234,198 204,178 212,160 184,148" stroke="#c084fc" stroke-width="2.4"/>
+									</g>
+
+									<!-- Robes & Hooded Figure (Eerie Float/Breathe Animation) -->
+									<g id="palpatine-body-group" class="palpatine-body-group">
+										<path d="M18 256 C26 200 64 176 128 176 C192 176 230 200 238 256 Z" fill="url(#stageCloakGrad)" stroke="#9333ea" stroke-opacity="0.5" stroke-width="2"/>
+										<path d="M84 182 L128 248 L172 182" fill="none" stroke="#581c87" stroke-width="2.5" opacity="0.75"/>
+										<circle cx="128" cy="212" r="7" fill="#1e1b4b" stroke="#c084fc" stroke-width="1.8"/>
+
+										<!-- Deep Sith Hood -->
+										<path d="M128 24 C70 24 40 74 44 150 L52 198 L204 198 L212 150 C216 74 186 24 128 24 Z" fill="url(#stageCloakGrad)" stroke="#a855f7" stroke-opacity="0.65" stroke-width="2.2"/>
+										<path d="M128 52 C88 52 68 92 70 144 C72 178 96 198 128 198 C160 198 184 178 186 144 C188 92 168 52 128 52 Z" fill="#04040a"/>
+
+										<!-- Shadowed Face -->
+										<path d="M90 128 C90 100 106 86 128 86 C150 86 166 100 166 128 C166 158 148 184 128 186 C108 184 90 158 90 128 Z" fill="#1d1a2a" opacity="0.82"/>
+										<path d="M94 110 Q128 122 162 110" fill="none" stroke="#07050f" stroke-width="5.5" stroke-linecap="round"/>
+
+										<!-- Blinking Glowing Sith Eyes -->
+										<g class="palpatine-eye eye-left">
+											<ellipse cx="109" cy="124" rx="10" ry="4.8" fill="#facc15"/>
+											<circle cx="109" cy="124" r="2.4" fill="#dc2626"/>
+										</g>
+										<g class="palpatine-eye eye-right">
+											<ellipse cx="147" cy="124" rx="10" ry="4.8" fill="#facc15"/>
+											<circle cx="147" cy="124" r="2.4" fill="#dc2626"/>
+										</g>
+
+										<!-- Audio-Reactive Speaking Mouth -->
+										<path id="palpatine-mouth-path" class="palpatine-mouth-path" d="M108 160 Q128 166 148 160 Q128 168 108 160 Z" fill="#3b0764" stroke="#c084fc" stroke-width="1.8"/>
+									</g>
+								</svg>
+							</div>
+
+							<!-- ANIMATED MARK CASH EMPEROR HAMLITON SVG AVATAR -->
+							<div id="gemini-animated-mark-cash" class="gemini-animated-character <?php echo ('mark_cash_emperor_hamliton' === $active_voice) ? 'is-active' : ''; ?>" aria-label="MARK Cash Emperor HAMLITON AI Avatar">
+								<svg viewBox="0 0 256 256" class="gemini-sith-svg" xmlns="http://www.w3.org/2000/svg">
+									<defs>
+										<radialGradient id="stageBgMarkCash" cx="50%" cy="44%" r="62%">
+											<stop offset="0%" stop-color="#452c07"/>
+											<stop offset="55%" stop-color="#171107"/>
+											<stop offset="100%" stop-color="#05070e"/>
+										</radialGradient>
+										<linearGradient id="stageGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+											<stop offset="0%" stop-color="#fde047"/>
+											<stop offset="50%" stop-color="#f59e0b"/>
+											<stop offset="100%" stop-color="#b45309"/>
+										</linearGradient>
+									</defs>
+									<rect width="256" height="256" fill="url(#stageBgMarkCash)"/>
+									<g id="mark-cash-body-group" class="mark-cash-body-group">
+										<path d="M20 256 C28 202 66 180 128 180 C190 180 228 202 236 256 Z" fill="#141210" stroke="url(#stageGoldGrad)" stroke-width="2.2"/>
+										<path d="M88 184 L128 244 L168 184" fill="none" stroke="url(#stageGoldGrad)" stroke-width="2.6"/>
+										<path class="mark-cash-crown" d="M74 88 L88 44 L112 68 L128 32 L144 68 L168 44 L182 88 Z" fill="url(#stageGoldGrad)" stroke="#fef08a" stroke-width="1.6"/>
+										<path d="M84 96 C84 74 102 64 128 64 C154 64 172 74 172 96 L170 144 C168 172 150 190 128 190 C106 190 88 172 86 144 Z" fill="#1c1917" stroke="url(#stageGoldGrad)" stroke-width="2.2"/>
+										<g class="mark-cash-eye eye-left">
+											<ellipse cx="108" cy="124" rx="10" ry="5" fill="#fef08a"/>
+											<circle cx="108" cy="124" r="2.6" fill="#0f172a"/>
+										</g>
+										<g class="mark-cash-eye eye-right">
+											<ellipse cx="148" cy="124" rx="10" ry="5" fill="#fef08a"/>
+											<circle cx="148" cy="124" r="2.6" fill="#0f172a"/>
+										</g>
+										<path id="mark-cash-mouth-path" class="mark-cash-mouth-path" d="M108 158 Q128 166 148 158 Q128 168 108 158 Z" fill="#78350f" stroke="#fde047" stroke-width="1.8"/>
+									</g>
+								</svg>
+							</div>
+
+						</div>
+					</div>
+				<?php elseif ('svg' === $avatar_type): ?>
 					<!-- 2D STYLIZED VECTOR CHARACTER -->
 					<div class="gemini-vector-avatar" id="gemini-vector-avatar">
 						<svg viewBox="0 0 120 120" class="gemini-vector-svg">
@@ -207,6 +386,15 @@ if ('ar' === $current_lang) {
 					</button>
 				</div>
 			</div>
+		</div>
+
+		<!-- TAILORED B2B OFFER BANNER (Activated via #offer=<hash>) -->
+		<div class="gemini-offer-banner" id="gemini-offer-banner" style="display:none;" role="status" aria-live="polite">
+			<div class="gemini-offer-banner-top">
+				<span class="gemini-offer-pill" id="gemini-offer-pill">✨ Räätälöity tarjous</span>
+				<strong class="gemini-offer-company" id="gemini-offer-company"></strong>
+			</div>
+			<div class="gemini-offer-cats" id="gemini-offer-cats"></div>
 		</div>
 
 		<!-- PRIVACY NOTICE BANNER -->
