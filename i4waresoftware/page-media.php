@@ -394,6 +394,11 @@ if ( ! empty( $i4m_nav_locs['tk_mega'] ) ) {
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 	<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 	<?php wp_head(); ?>
+	<?php if ( function_exists( 'has_site_icon' ) && has_site_icon() ) : ?>
+		<link rel="shortcut icon" href="<?php echo esc_url( get_site_icon_url( 32 ) ); ?>" />
+	<?php else : ?>
+		<link rel="shortcut icon" href="<?php echo esc_url( $theme_uri . '/assets/favicon.ico' ); ?>" />
+	<?php endif; ?>
 	<link href="https://vjs.zencdn.net/8.23.3/video-js.css" rel="stylesheet" />
 	<link rel="stylesheet" href="<?php echo esc_url( $theme_uri . '/assets/css/media-layout.css?ver=' . $ver ); ?>" />
 </head>

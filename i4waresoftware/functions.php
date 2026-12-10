@@ -12,6 +12,7 @@ require_once(get_template_directory() . '/wordpress-kehitys-shortcode.php');
 require_once(get_template_directory() . '/wp-ai-agents-shortcode.php');
 require_once(get_template_directory() . '/job-seeker-autopilot-shortcode.php');
 require_once(get_template_directory() . '/web-hotellipalvelu-shortcode.php');
+require_once(get_template_directory() . '/web-hotellipalvelu-order-form.php');
 require_once(get_template_directory() . '/affiliate-programs-shortcode.php');
 require_once(get_template_directory() . '/bulk-screenshots.php');
 require_once(get_template_directory() . '/inc/paypal/i4ware-paypal-init.php');

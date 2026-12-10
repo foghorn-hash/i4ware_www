@@ -58,13 +58,17 @@ function i4ware_breadcrumbs() {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php wp_head(); ?>
-    <link rel="apple-touch-icon" sizes="180x180" href="<?php echo get_template_directory_uri(); ?>/assets/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="<?php echo get_template_directory_uri(); ?>/assets/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="<?php echo get_template_directory_uri(); ?>/assets/favicon-16x16.png">
-    <link rel="manifest" href="<?php echo get_template_directory_uri(); ?>/assets/site.webmanifest">
-    <link rel="icon" type="image/png" sizes="192x192" href="<?php echo get_template_directory_uri(); ?>/assets/android-chrome-192x192.png">
-    <link rel="icon" type="image/png" sizes="512x512" href="<?php echo get_template_directory_uri(); ?>/assets/android-chrome-512x512.png">
-    <link rel="shortcut icon" href="<?php echo get_template_directory_uri(); ?>/assets/favicon.ico">
+    <?php if (function_exists('has_site_icon') && has_site_icon()) : ?>
+        <link rel="shortcut icon" href="<?php echo esc_url(get_site_icon_url(32)); ?>">
+    <?php else : ?>
+        <link rel="apple-touch-icon" sizes="180x180" href="<?php echo esc_url(get_template_directory_uri() . '/assets/apple-touch-icon.png'); ?>">
+        <link rel="icon" type="image/png" sizes="32x32" href="<?php echo esc_url(get_template_directory_uri() . '/assets/favicon-32x32.png'); ?>">
+        <link rel="icon" type="image/png" sizes="16x16" href="<?php echo esc_url(get_template_directory_uri() . '/assets/favicon-16x16.png'); ?>">
+        <link rel="icon" type="image/png" sizes="192x192" href="<?php echo esc_url(get_template_directory_uri() . '/assets/android-chrome-192x192.png'); ?>">
+        <link rel="icon" type="image/png" sizes="512x512" href="<?php echo esc_url(get_template_directory_uri() . '/assets/android-chrome-512x512.png'); ?>">
+        <link rel="shortcut icon" href="<?php echo esc_url(get_template_directory_uri() . '/assets/favicon.ico'); ?>">
+    <?php endif; ?>
+    <link rel="manifest" href="<?php echo esc_url(get_template_directory_uri() . '/assets/site.webmanifest'); ?>">
     <!-- Start cookieyes banner -->
     <script id="cookieyes" type="text/javascript" src="https://cdn-cookieyes.com/client_data/a1eed8ea8ae24b05c992cf15/script.js"></script>
     <!-- End cookieyes banner -->
