@@ -71,6 +71,17 @@ Lisäosa suorittaa automaattisen `ffmpeg`/`ffprobe`-esitarkistuksen ennen maksul
    sudo chmod 640 /etc/i4ware-secrets/gcp-veo-sa.json
    ```
 5. Aseta polku vakiolla `I4WARE_AIVB_GCP_SA_JSON_PATH` tai **Asetukset**-sivulla. Lisäosa allekirjoittaa RS256 JWT:n puhtaalla PHP OpenSSL:llä (ei vaadi ulkoisia Composer-paketteja) ja käyttää Vertex AI:n dokumentoituja `:predictLongRunning`- ja `:fetchPredictOperation`-rajapintoja (`aspectRatio: "16:9"`, `resolution: "1080p"`, `durationSeconds: 8`, `generateAudio: true`).
+6. Tarkista oikeudet ennen ensimmäistä maksullista generointia **Asetukset → Tarkista Veo / IAM -oikeudet (maksuton)** -painikkeella.
+
+### Virheen 403 `Permission 'aiplatform.endpoints.predict' denied` korjaaminen
+
+Jos Veo 3.1 -generointi palauttaa `403 Permission 'aiplatform.endpoints.predict' denied`:
+
+1. Avaa Google Cloud Consolessa **IAM & Admin → IAM** kyseiselle projektille (esim. `https://console.cloud.google.com/iam-admin/iam?project=<PROJECT_ID>`).
+2. Tarkista, että **Asetukset**-sivulla näkyvällä Service Accountilla (`client_email`) on projektissa rooli **`Vertex AI User` (`roles/aiplatform.user`)**.
+3. Varmista, että **Google Cloud Project ID** vastaa Service Account JSON -tiedoston `project_id`-kenttää (kentän voi myös jättää tyhjäksi, jolloin lisäosa lukee `project_id`:n suoraan JSON-tiedostosta).
+4. Varmista, että **Vertex AI API** (`aiplatform.googleapis.com`) ja **Billing** ovat käytössä samassa projektissa.
+5. Voit halutessasi valita asetuksissa myös rajapinnan (`I4WARE_AIVB_VEO_PROVIDER`): `vertex_ai` (oletus), `auto` (Vertex AI → varalla Gemini Developer API) tai `gemini_api`.
 
 ---
 
@@ -97,6 +108,7 @@ Suositeltu tapa tuotantopalvelimella on pitää kaikki salaisuudet pois Gitistä
 define( 'I4WARE_AIVB_GEMINI_API_KEY', 'AIza...' );
 define( 'I4WARE_AIVB_GEMINI_MODEL', 'gemini-3.5-flash-lite' );
 
+define( 'I4WARE_AIVB_VEO_PROVIDER', 'vertex_ai' ); // vertex_ai | auto | gemini_api
 define( 'I4WARE_AIVB_GCP_PROJECT_ID', 'oma-gcp-projekti' );
 define( 'I4WARE_AIVB_GCP_LOCATION', 'us-central1' );
 define( 'I4WARE_AIVB_VEO_MODEL', 'veo-3.1-generate-001' );

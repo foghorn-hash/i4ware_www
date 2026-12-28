@@ -61,6 +61,7 @@ class I4ware_AIVB_Admin {
 		add_action( 'admin_post_i4ware_aivb_resume_job', array( $this, 'handle_resume_job' ) );
 		add_action( 'admin_post_i4ware_aivb_run_step_now', array( $this, 'handle_run_step_now' ) );
 		add_action( 'admin_post_i4ware_aivb_save_settings', array( $this, 'handle_save_settings' ) );
+		add_action( 'admin_post_i4ware_aivb_test_veo', array( $this, 'handle_test_veo' ) );
 		add_action( 'admin_post_i4ware_aivb_youtube_connect', array( $this, 'handle_youtube_connect' ) );
 		add_action( 'admin_post_i4ware_aivb_youtube_disconnect', array( $this, 'handle_youtube_disconnect' ) );
 		add_action( 'admin_post_i4ware_aivb_youtube_oauth_callback', array( $this, 'handle_youtube_oauth_callback' ) );
@@ -658,12 +659,62 @@ class I4ware_AIVB_Admin {
 						</td>
 					</tr>
 
-					<tr><th colspan="2"><h3><?php esc_html_e( 'Google Cloud Vertex AI — Veo 3.1', I4WARE_AIVB_TEXT_DOMAIN ); ?></h3></th></tr>
+					<tr><th colspan="2"><h3><?php esc_html_e( 'Google Cloud Vertex AI / Gemini API — Veo 3.1', I4WARE_AIVB_TEXT_DOMAIN ); ?></h3></th></tr>
+					<?php
+					$sa_preview      = $this->config->get_gcp_service_account();
+					$sa_email_view   = ( is_array( $sa_preview ) && ! empty( $sa_preview['client_email'] ) ) ? (string) $sa_preview['client_email'] : '';
+					$sa_project_view = ( is_array( $sa_preview ) && ! empty( $sa_preview['project_id'] ) ) ? (string) $sa_preview['project_id'] : '';
+					$cfg_project     = trim( (string) $this->config->get( 'gcp_project_id' ) );
+					$eff_project     = '' !== $cfg_project ? $cfg_project : $sa_project_view;
+					?>
+					<tr>
+						<th scope="row"><label for="veo_provider"><?php esc_html_e( 'Veo 3.1 API -rajapinta', I4WARE_AIVB_TEXT_DOMAIN ); ?></label></th>
+						<td>
+							<select id="veo_provider" name="veo_provider">
+								<option value="vertex_ai" <?php selected( $this->config->get( 'veo_provider' ), 'vertex_ai' ); ?>><?php esc_html_e( 'Google Cloud Vertex AI (Service Account, suositeltu)', I4WARE_AIVB_TEXT_DOMAIN ); ?></option>
+								<option value="auto" <?php selected( $this->config->get( 'veo_provider' ), 'auto' ); ?>><?php esc_html_e( 'Automaattinen (Vertex AI → varalla Gemini Developer API)', I4WARE_AIVB_TEXT_DOMAIN ); ?></option>
+								<option value="gemini_api" <?php selected( $this->config->get( 'veo_provider' ), 'gemini_api' ); ?>><?php esc_html_e( 'Gemini Developer API (Google AI Studio -avain)', I4WARE_AIVB_TEXT_DOMAIN ); ?></option>
+							</select>
+							<?php $this->render_source_badge( 'veo_provider' ); ?>
+						</td>
+					</tr>
+					<?php if ( '' !== $sa_email_view ) : ?>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Aktiivinen Service Account & IAM', I4WARE_AIVB_TEXT_DOMAIN ); ?></th>
+						<td>
+							<p style="margin-top:0;">
+								<strong><?php esc_html_e( 'Service Account:', I4WARE_AIVB_TEXT_DOMAIN ); ?></strong> <code><?php echo esc_html( $sa_email_view ); ?></code><br />
+								<?php if ( '' !== $sa_project_view ) : ?>
+									<strong><?php esc_html_e( 'JSON-avaimen Project ID:', I4WARE_AIVB_TEXT_DOMAIN ); ?></strong> <code><?php echo esc_html( $sa_project_view ); ?></code>
+								<?php endif; ?>
+							</p>
+							<?php if ( '' !== $cfg_project && '' !== $sa_project_view && $cfg_project !== $sa_project_view ) : ?>
+								<div class="notice notice-warning inline" style="margin:6px 0;"><p>
+									<?php
+									printf(
+										esc_html__( 'Varoitus: Asetettu Project ID (%1$s) eroaa Service Account JSON:n projektista (%2$s). Tämä aiheuttaa usein 403 Permission denied -virheen.', I4WARE_AIVB_TEXT_DOMAIN ),
+										'<code>' . esc_html( $cfg_project ) . '</code>',
+										'<code>' . esc_html( $sa_project_view ) . '</code>'
+									);
+									?>
+								</p></div>
+							<?php endif; ?>
+							<p class="description">
+								<?php esc_html_e( 'Vaadittu IAM-rooli Vertex AI Veo 3.1:lle:', I4WARE_AIVB_TEXT_DOMAIN ); ?>
+								<strong>Vertex AI User</strong> (<code>roles/aiplatform.user</code>)
+								<?php if ( '' !== $eff_project ) : ?>
+									— <a href="<?php echo esc_url( 'https://console.cloud.google.com/iam-admin/iam?project=' . rawurlencode( $eff_project ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Avaa Google Cloud IAM →', I4WARE_AIVB_TEXT_DOMAIN ); ?></a>
+								<?php endif; ?>
+							</p>
+						</td>
+					</tr>
+					<?php endif; ?>
 					<tr>
 						<th scope="row"><label for="gcp_project_id"><?php esc_html_e( 'Google Cloud Project ID', I4WARE_AIVB_TEXT_DOMAIN ); ?></label></th>
 						<td>
-							<input type="text" id="gcp_project_id" name="gcp_project_id" class="regular-text" value="<?php echo esc_attr( (string) $this->config->get( 'gcp_project_id' ) ); ?>" />
+							<input type="text" id="gcp_project_id" name="gcp_project_id" class="regular-text" value="<?php echo esc_attr( (string) $this->config->get( 'gcp_project_id' ) ); ?>" placeholder="<?php echo esc_attr( $sa_project_view ?: 'esim. i4ware-video-blog' ); ?>" />
 							<?php $this->render_source_badge( 'gcp_project_id' ); ?>
+							<p class="description"><?php esc_html_e( 'Jos jätät tyhjäksi, käytetään automaattisesti Service Account JSON -tiedoston project_id-arvoa.', I4WARE_AIVB_TEXT_DOMAIN ); ?></p>
 						</td>
 					</tr>
 					<tr>
@@ -768,6 +819,18 @@ class I4ware_AIVB_Admin {
 
 				<?php submit_button( __( 'Tallenna asetukset', I4WARE_AIVB_TEXT_DOMAIN ) ); ?>
 			</form>
+
+			<div class="i4aivb-card">
+				<h2><?php esc_html_e( 'Veo 3.1 -yhteyden ja IAM-oikeuksien tarkistus (maksuton)', I4WARE_AIVB_TEXT_DOMAIN ); ?></h2>
+				<p class="description">
+					<?php esc_html_e( 'Tarkistaa Service Accountin OAuth-tunnistautumisen ja aiplatform.endpoints.predict -oikeuden (tai Gemini Developer API -mallin saatavuuden) käynnistämättä maksullista videon generointia.', I4WARE_AIVB_TEXT_DOMAIN ); ?>
+				</p>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top:10px;">
+					<input type="hidden" name="action" value="i4ware_aivb_test_veo" />
+					<?php wp_nonce_field( 'i4ware_aivb_test_veo' ); ?>
+					<button type="submit" class="button button-secondary"><?php esc_html_e( 'Tarkista Veo / IAM -oikeudet (maksuton)', I4WARE_AIVB_TEXT_DOMAIN ); ?></button>
+				</form>
+			</div>
 
 			<div class="i4aivb-card">
 				<h2><?php esc_html_e( 'Palvelindiagnostiikka (FFmpeg, FFprobe & Taustatyöt)', I4WARE_AIVB_TEXT_DOMAIN ); ?></h2>
@@ -956,9 +1019,15 @@ class I4ware_AIVB_Admin {
 			$privacy = 'private';
 		}
 
+		$veo_provider = sanitize_key( wp_unslash( $_POST['veo_provider'] ?? 'vertex_ai' ) );
+		if ( ! in_array( $veo_provider, array( 'vertex_ai', 'auto', 'gemini_api' ), true ) ) {
+			$veo_provider = 'vertex_ai';
+		}
+
 		$settings = array(
 			'simulation_mode'         => ! empty( $_POST['simulation_mode'] ),
 			'gemini_model'            => sanitize_text_field( wp_unslash( $_POST['gemini_model'] ?? 'gemini-3.5-flash-lite' ) ),
+			'veo_provider'            => $veo_provider,
 			'gcp_project_id'          => sanitize_text_field( wp_unslash( $_POST['gcp_project_id'] ?? '' ) ),
 			'gcp_location'            => sanitize_text_field( wp_unslash( $_POST['gcp_location'] ?? 'us-central1' ) ),
 			'veo_model'               => sanitize_text_field( wp_unslash( $_POST['veo_model'] ?? 'veo-3.1-generate-001' ) ),
@@ -983,7 +1052,20 @@ class I4ware_AIVB_Admin {
 		}
 
 		$this->config->save_settings( $settings, $secrets );
-		$this->redirect_with_notice( admin_url( 'admin.php?page=' . self::SETTINGS_SLUG ), 'success', __( 'Asetukset tallennettu.', I4WARE_AIVB_TEXT_DOMAIN ) );
+		I4ware_AIVB_Veo_Client::clear_token_cache();
+		$this->redirect_with_notice( admin_url( 'admin.php?page=' . self::SETTINGS_SLUG ), 'success', __( 'Asetukset tallennettu ja Veo OAuth -välimuisti tyhjennetty.', I4WARE_AIVB_TEXT_DOMAIN ) );
+	}
+
+	public function handle_test_veo() {
+		$this->assert_admin_nonce( 'i4ware_aivb_test_veo' );
+
+		$veo = new I4ware_AIVB_Veo_Client( $this->config, $this->storage );
+		$res = $veo->test_connection();
+		$this->redirect_with_notice(
+			admin_url( 'admin.php?page=' . self::SETTINGS_SLUG ),
+			! empty( $res['ok'] ) ? 'success' : 'error',
+			(string) ( $res['message'] ?? '' )
+		);
 	}
 
 	public function handle_youtube_connect() {

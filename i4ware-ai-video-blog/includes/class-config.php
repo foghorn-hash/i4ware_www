@@ -50,6 +50,12 @@ class I4ware_AIVB_Config {
 			'secret'   => false,
 			'default'  => 'us-central1',
 		),
+		'veo_provider'            => array(
+			'constant' => 'I4WARE_AIVB_VEO_PROVIDER',
+			'env'      => array( 'I4WARE_AIVB_VEO_PROVIDER' ),
+			'secret'   => false,
+			'default'  => 'vertex_ai',
+		),
 		'veo_model'               => array(
 			'constant' => 'I4WARE_AIVB_VEO_MODEL',
 			'env'      => array( 'I4WARE_AIVB_VEO_MODEL' ),
